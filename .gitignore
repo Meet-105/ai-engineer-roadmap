@@ -1,0 +1,31 @@
+# Python virtual environment (all tooling runs inside it)
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Raw ChatGPT share payloads (contain ChatGPT-internal metadata)
+data/raw/
+
+# Local review screenshots / Playwright snapshots (show the original names)
+.playwright-mcp/
+
+# Local build output (GitHub Actions builds _site itself)
+_site/
+
+# Secrets / local config (there are none today; keep it that way)
+.env
+.env.*
+
+# The zip you use to move the project between machines
+*.zip
+
+# OS / editor noise (macOS + Windows)
+.DS_Store
+._*
+__MACOSX/
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

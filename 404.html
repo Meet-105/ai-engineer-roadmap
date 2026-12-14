@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redirecting… — AI Engineer Roadmap 2.0</title>
+  <script>
+    // GitHub Pages serves this page for unknown paths. The app uses hash routes,
+    // so send visitors to the site root (project sites live under /<repo>/).
+    (function () {
+      var segments = location.pathname.split('/').filter(Boolean);
+      var base = /\.github\.io$/.test(location.hostname) && segments.length ? '/' + segments[0] + '/' : '/';
+      location.replace(base);
+    })();
+  </script>
+</head>
+<body>
+  <p>Redirecting to <a href="/">the roadmap</a>…</p>
+</body>
+</html>

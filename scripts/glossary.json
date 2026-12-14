@@ -1,0 +1,955 @@
+{
+  "_about": "Glossary shown on #/glossary and as hover definitions in the guides. Each definition is quoted verbatim, as whole sentences, from the guide that teaches the term; 'home' is the section the site links to. By default the build quotes the first definition-like paragraph of the home section. 'definition' starts the quote at the paragraph that begins with the given text, 'pick' skips candidates, and 'join' quotes that many consecutive paragraphs: a lead-in ending in ':' runs on into the next one, or with 'withList' brings the list it introduces. 'from' + 'row' quotes the cell after the given label in a table of another section of the same guide, e.g. its own summary table. The build fails rather than end a quote on a lead-in or cut a list apart. 'mark': false keeps a term out of the in-text hover marks. Patterns are shared by Python and JavaScript, so stick to the common regex subset.",
+  "terms": [
+    {
+      "id": "token",
+      "term": "Token",
+      "pattern": "\\btokens?\\b",
+      "flags": "i",
+      "mark": false,
+      "home": "llm-fundamentals#21-what-is-a-token",
+      "definition": "An LLM does not directly",
+      "join": 2
+    },
+    {
+      "id": "tokenization",
+      "term": "Tokenization",
+      "pattern": "\\btokeni[sz]ation\\b",
+      "flags": "i",
+      "home": "llm-fundamentals#2-tokenization-and-token-counting",
+      "from": "llm-fundamentals#10-important-concepts-to-remember",
+      "row": "Tokenization"
+    },
+    {
+      "id": "self-attention",
+      "term": "Self-attention",
+      "pattern": "\\bself-attention\\b",
+      "flags": "i",
+      "home": "llm-fundamentals#41-what-is-self-attention"
+    },
+    {
+      "id": "multi-head-attention",
+      "term": "Multi-head attention",
+      "pattern": "\\bmulti-head attention\\b",
+      "flags": "i",
+      "home": "llm-fundamentals#44-what-is-multi-head-attention",
+      "definition": "Each attention head independently calculates attention.",
+      "join": 3
+    },
+    {
+      "id": "context-window",
+      "term": "Context window",
+      "pattern": "\\bcontext windows?\\b",
+      "flags": "i",
+      "home": "llm-fundamentals#51-what-is-a-context-window"
+    },
+    {
+      "id": "kv-cache",
+      "term": "KV cache",
+      "pattern": "\\bKV[- ]cach(?:e|es|ing)\\b",
+      "flags": "i",
+      "home": "llm-fundamentals#62-what-is-kv-cache",
+      "definition": "KV Cache stands for:",
+      "join": 2,
+      "withList": true
+    },
+    {
+      "id": "temperature",
+      "term": "Temperature",
+      "pattern": "\\btemperature\\b",
+      "flags": "i",
+      "home": "llm-fundamentals#71-what-is-temperature",
+      "join": 2
+    },
+    {
+      "id": "top-p",
+      "term": "Top-p sampling",
+      "pattern": "\\btop-p\\b",
+      "flags": "i",
+      "home": "llm-fundamentals#74-what-is-top-p-sampling",
+      "join": 2
+    },
+    {
+      "id": "reasoning-model",
+      "term": "Reasoning model",
+      "pattern": "\\breasoning models?\\b",
+      "flags": "i",
+      "home": "llm-fundamentals#81-what-is-a-reasoning-model",
+      "pick": 1
+    },
+    {
+      "id": "system-prompt",
+      "term": "System prompt",
+      "pattern": "\\bsystem prompts?\\b",
+      "flags": "i",
+      "home": "prompting-and-model-capabilities#what-is-a-system-prompt"
+    },
+    {
+      "id": "few-shot",
+      "term": "Few-shot prompting",
+      "pattern": "\\bfew-shot\\b",
+      "flags": "i",
+      "home": "prompting-and-model-capabilities#3-few-shot-prompting"
+    },
+    {
+      "id": "structured-outputs",
+      "term": "Structured outputs",
+      "pattern": "\\bstructured outputs?\\b",
+      "flags": "i",
+      "home": "prompting-and-model-capabilities#4-structured-outputs",
+      "definition": "If the model changes its response format every time",
+      "join": 3
+    },
+    {
+      "id": "function-calling",
+      "term": "Function calling",
+      "pattern": "\\bfunction calling\\b",
+      "flags": "i",
+      "home": "prompting-and-model-capabilities#what-is-function-calling"
+    },
+    {
+      "id": "prompt-caching",
+      "term": "Prompt caching",
+      "pattern": "\\bprompt caching\\b",
+      "flags": "i",
+      "home": "prompting-and-model-capabilities#what-is-prompt-caching"
+    },
+    {
+      "id": "hallucination",
+      "term": "Hallucination",
+      "pattern": "\\bhallucinations?\\b",
+      "flags": "i",
+      "home": "prompting-and-model-capabilities#what-is-a-hallucination"
+    },
+    {
+      "id": "fine-tuning",
+      "term": "Fine-tuning",
+      "pattern": "\\bfine-?tuning\\b",
+      "flags": "i",
+      "home": "distributed-processing#72-what-is-fine-tuning",
+      "join": 2
+    },
+    {
+      "id": "lora",
+      "term": "LoRA",
+      "pattern": "\\bQ?LoRA\\b",
+      "flags": "",
+      "home": "prompting-and-model-capabilities#what-is-lora",
+      "join": 2
+    },
+    {
+      "id": "distillation",
+      "term": "Knowledge distillation",
+      "pattern": "\\b(?:knowledge )?distillation\\b",
+      "flags": "i",
+      "home": "prompting-and-model-capabilities#what-is-knowledge-distillation"
+    },
+    {
+      "id": "embeddings",
+      "term": "Embeddings",
+      "pattern": "\\bembeddings?\\b",
+      "flags": "i",
+      "home": "embeddings-vector-databases-semantic-search#21-what-are-embeddings",
+      "definition": "An embedding is a numerical representation",
+      "join": 3
+    },
+    {
+      "id": "cosine-similarity",
+      "term": "Cosine similarity",
+      "pattern": "\\bcosine similarity\\b",
+      "flags": "i",
+      "home": "embeddings-vector-databases-semantic-search#31-what-is-cosine-similarity"
+    },
+    {
+      "id": "chunking",
+      "term": "Chunking",
+      "pattern": "\\bchunking\\b",
+      "flags": "i",
+      "home": "embeddings-vector-databases-semantic-search#41-what-is-chunking"
+    },
+    {
+      "id": "vector-database",
+      "term": "Vector database",
+      "pattern": "\\bvector (?:databases?|DBs?)\\b",
+      "flags": "i",
+      "home": "embeddings-vector-databases-semantic-search#51-what-is-a-vector-database"
+    },
+    {
+      "id": "pgvector",
+      "term": "pgvector",
+      "pattern": "\\bpgvector\\b",
+      "flags": "i",
+      "home": "embeddings-vector-databases-semantic-search#61-what-is-pgvector"
+    },
+    {
+      "id": "ann",
+      "term": "Approximate nearest neighbor (ANN)",
+      "pattern": "\\bANN\\b|\\b[Aa]pproximate [Nn]earest[- ][Nn]eighbou?r\\b",
+      "flags": "",
+      "home": "embeddings-vector-databases-semantic-search#72-what-is-ann",
+      "join": 2
+    },
+    {
+      "id": "hnsw",
+      "term": "HNSW",
+      "pattern": "\\bHNSW\\b",
+      "flags": "",
+      "home": "embeddings-vector-databases-semantic-search#81-what-is-hnsw"
+    },
+    {
+      "id": "bm25",
+      "term": "BM25",
+      "pattern": "\\bBM25\\b",
+      "flags": "",
+      "home": "advanced-rag-concepts#what-is-bm25"
+    },
+    {
+      "id": "hybrid-search",
+      "term": "Hybrid search",
+      "pattern": "\\bhybrid search\\b",
+      "flags": "i",
+      "home": "advanced-rag-concepts#what-is-hybrid-search",
+      "definition": "Hybrid Search combines:",
+      "join": 2,
+      "withList": true
+    },
+    {
+      "id": "query-rewriting",
+      "term": "Query rewriting",
+      "pattern": "\\bquery rewriting\\b",
+      "flags": "i",
+      "home": "advanced-rag-concepts#what-is-query-rewriting"
+    },
+    {
+      "id": "hyde",
+      "term": "HyDE",
+      "pattern": "\\bHyDE\\b",
+      "flags": "",
+      "home": "advanced-rag-concepts#what-is-hyde",
+      "join": 2
+    },
+    {
+      "id": "contextual-retrieval",
+      "term": "Contextual retrieval",
+      "pattern": "\\bcontextual retrieval\\b",
+      "flags": "i",
+      "home": "advanced-rag-concepts#what-is-contextual-retrieval"
+    },
+    {
+      "id": "parent-child-chunks",
+      "term": "Parent-child chunks",
+      "pattern": "\\bparent-child chunk(?:s|ing)?\\b",
+      "flags": "i",
+      "home": "advanced-rag-concepts#what-are-parent-child-chunks"
+    },
+    {
+      "id": "metadata-filters",
+      "term": "Metadata filters",
+      "pattern": "\\bmetadata filter(?:s|ing)?\\b",
+      "flags": "i",
+      "home": "advanced-rag-concepts#what-are-metadata-filters"
+    },
+    {
+      "id": "reranking",
+      "term": "Reranking",
+      "pattern": "\\bre-?rank(?:ing|ers?)\\b",
+      "flags": "i",
+      "home": "rag-optimization#what-is-reranking"
+    },
+    {
+      "id": "graphrag",
+      "term": "GraphRAG",
+      "pattern": "\\bGraphRAG\\b",
+      "flags": "",
+      "home": "rag-optimization#what-is-graphrag",
+      "definition": "Traditional RAG retrieves relevant document chunks",
+      "join": 3
+    },
+    {
+      "id": "agentic-rag",
+      "term": "Agentic RAG",
+      "pattern": "\\bagentic RAG\\b",
+      "flags": "i",
+      "home": "rag-optimization#what-is-agentic-rag"
+    },
+    {
+      "id": "recall-at-k",
+      "term": "Recall@K",
+      "pattern": "\\b[Rr]ecall@[Kk]\\b",
+      "flags": "",
+      "home": "rag-optimization#what-is-recallk"
+    },
+    {
+      "id": "mrr",
+      "term": "MRR (Mean Reciprocal Rank)",
+      "pattern": "\\bMRR\\b",
+      "flags": "",
+      "home": "rag-optimization#what-is-mrr",
+      "join": 2
+    },
+    {
+      "id": "ndcg",
+      "term": "nDCG",
+      "pattern": "\\b[nN]DCG\\b",
+      "flags": "",
+      "home": "rag-optimization#what-is-ndcg"
+    },
+    {
+      "id": "golden-dataset",
+      "term": "Golden dataset",
+      "pattern": "\\bgolden datasets?\\b",
+      "flags": "i",
+      "home": "rag-and-llm-evaluation#what-is-a-golden-dataset"
+    },
+    {
+      "id": "llm-as-a-judge",
+      "term": "LLM-as-a-judge",
+      "pattern": "\\bLLM-as-a-judge\\b",
+      "flags": "i",
+      "home": "rag-and-llm-evaluation#what-is-llm-as-a-judge"
+    },
+    {
+      "id": "faithfulness",
+      "term": "Faithfulness",
+      "pattern": "\\bfaithfulness\\b",
+      "flags": "i",
+      "home": "rag-and-llm-evaluation#what-is-faithfulness"
+    },
+    {
+      "id": "answer-relevance",
+      "term": "Answer relevance",
+      "pattern": "\\banswer relevan(?:ce|cy)\\b",
+      "flags": "i",
+      "home": "rag-and-llm-evaluation#what-is-answer-relevance"
+    },
+    {
+      "id": "context-precision",
+      "term": "Context precision",
+      "pattern": "\\bcontext precision\\b",
+      "flags": "i",
+      "home": "rag-and-llm-evaluation#what-is-context-precision"
+    },
+    {
+      "id": "context-recall",
+      "term": "Context recall",
+      "pattern": "\\bcontext recall\\b",
+      "flags": "i",
+      "home": "rag-and-llm-evaluation#what-is-context-recall"
+    },
+    {
+      "id": "ragas",
+      "term": "Ragas",
+      "pattern": "\\bRagas\\b|\\bRAGAS\\b",
+      "flags": "",
+      "home": "rag-and-llm-evaluation#a-ragas"
+    },
+    {
+      "id": "tool-calling",
+      "term": "Tool calling",
+      "pattern": "\\btool calling\\b",
+      "flags": "i",
+      "home": "agent-fundamentals#what-is-tool-calling"
+    },
+    {
+      "id": "agent-loop",
+      "term": "Agent loop",
+      "pattern": "\\bagent loops?\\b",
+      "flags": "i",
+      "home": "agent-fundamentals#what-is-an-agent-loop"
+    },
+    {
+      "id": "react",
+      "term": "ReAct",
+      "pattern": "\\bReAct\\b",
+      "flags": "",
+      "home": "agent-fundamentals#what-is-react",
+      "join": 2
+    },
+    {
+      "id": "planning",
+      "term": "Planning (agents)",
+      "pattern": "\\bplanning\\b",
+      "flags": "i",
+      "mark": false,
+      "home": "agent-fundamentals#what-is-planning-in-ai-agents"
+    },
+    {
+      "id": "reflection",
+      "term": "Reflection (agents)",
+      "pattern": "\\breflection\\b",
+      "flags": "i",
+      "mark": false,
+      "home": "agent-fundamentals#what-is-reflection-in-ai-agents"
+    },
+    {
+      "id": "short-term-memory",
+      "term": "Short-term memory",
+      "pattern": "\\bshort-term memory\\b",
+      "flags": "i",
+      "home": "agent-fundamentals#what-is-short-term-memory"
+    },
+    {
+      "id": "long-term-memory",
+      "term": "Long-term memory",
+      "pattern": "\\blong-term memory\\b",
+      "flags": "i",
+      "home": "agent-fundamentals#what-is-long-term-memory"
+    },
+    {
+      "id": "context-engineering",
+      "term": "Context engineering",
+      "pattern": "\\bcontext engineering\\b",
+      "flags": "i",
+      "home": "agent-fundamentals#what-is-context-engineering"
+    },
+    {
+      "id": "context-compaction",
+      "term": "Context compaction",
+      "pattern": "\\bcontext compaction\\b",
+      "flags": "i",
+      "home": "agent-fundamentals#what-is-context-compaction"
+    },
+    {
+      "id": "langgraph",
+      "term": "LangGraph",
+      "pattern": "\\bLangGraph\\b",
+      "flags": "",
+      "home": "agent-fundamentals#12-understanding-langgraph",
+      "definition": "Traditional Python agent implementation",
+      "join": 2
+    },
+    {
+      "id": "handoff",
+      "term": "Multi-agent handoff",
+      "pattern": "\\bhandoffs?\\b",
+      "flags": "i",
+      "home": "advanced-agent-architectures#what-is-a-multi-agent-handoff",
+      "pick": 1
+    },
+    {
+      "id": "orchestrator-worker",
+      "term": "Orchestrator-worker pattern",
+      "pattern": "\\borchestrator-worker\\b",
+      "flags": "i",
+      "home": "advanced-agent-architectures#2-orchestrator-worker-pattern"
+    },
+    {
+      "id": "checkpoint",
+      "term": "Checkpoint",
+      "pattern": "\\bcheckpoints?\\b",
+      "flags": "i",
+      "home": "advanced-agent-architectures#32-what-is-a-checkpoint"
+    },
+    {
+      "id": "human-in-the-loop",
+      "term": "Human-in-the-loop (HITL)",
+      "pattern": "\\bhuman-in-the-loop\\b|\\bHITL\\b",
+      "flags": "i",
+      "home": "advanced-agent-architectures#what-is-human-in-the-loop"
+    },
+    {
+      "id": "mcp",
+      "term": "MCP (Model Context Protocol)",
+      "pattern": "\\bMCP\\b",
+      "flags": "",
+      "home": "mcp-and-agent-communication#11-what-is-mcp"
+    },
+    {
+      "id": "a2a",
+      "term": "A2A (Agent-to-Agent protocol)",
+      "pattern": "\\bA2A\\b",
+      "flags": "",
+      "home": "mcp-and-agent-communication#41-what-is-a2a"
+    },
+    {
+      "id": "computer-use",
+      "term": "Computer use",
+      "pattern": "\\bcomputer use\\b",
+      "flags": "i",
+      "home": "mcp-and-agent-communication#51-what-is-computer-use"
+    },
+    {
+      "id": "tool-authorization",
+      "term": "Tool authorization",
+      "pattern": "\\btool authori[sz]ation\\b",
+      "flags": "i",
+      "home": "mcp-and-agent-communication#61-what-is-tool-authorization"
+    },
+    {
+      "id": "model-routing",
+      "term": "Model routing",
+      "pattern": "\\bmodel routing\\b",
+      "flags": "i",
+      "home": "caching-and-model-routing#what-is-model-routing"
+    },
+    {
+      "id": "fallback",
+      "term": "Fallback",
+      "pattern": "\\bfallbacks?\\b",
+      "flags": "i",
+      "home": "caching-and-model-routing#what-are-fallbacks"
+    },
+    {
+      "id": "semantic-caching",
+      "term": "Semantic caching",
+      "pattern": "\\bsemantic cach(?:e|ing)\\b",
+      "flags": "i",
+      "home": "caching-and-model-routing#what-is-semantic-caching"
+    },
+    {
+      "id": "prefix-caching",
+      "term": "Prefix caching",
+      "pattern": "\\bprefix caching\\b",
+      "flags": "i",
+      "home": "caching-and-model-routing#what-is-prefix-caching"
+    },
+    {
+      "id": "token-budget",
+      "term": "Token budget",
+      "pattern": "\\btoken budgets?\\b",
+      "flags": "i",
+      "home": "caching-and-model-routing#what-is-a-token-budget"
+    },
+    {
+      "id": "streaming",
+      "term": "Streaming",
+      "pattern": "\\bstreaming\\b",
+      "flags": "i",
+      "home": "caching-and-model-routing#what-is-streaming"
+    },
+    {
+      "id": "ttft",
+      "term": "TTFT (time to first token)",
+      "pattern": "\\bTTFT\\b|\\b[Tt]ime to first token\\b",
+      "flags": "",
+      "home": "caching-and-model-routing#what-is-ttft",
+      "join": 2
+    },
+    {
+      "id": "latency",
+      "term": "Latency",
+      "pattern": "\\blatency\\b",
+      "flags": "i",
+      "mark": false,
+      "home": "distributed-processing#11-latency"
+    },
+    {
+      "id": "throughput",
+      "term": "Throughput",
+      "pattern": "\\bthroughput\\b",
+      "flags": "i",
+      "home": "distributed-processing#12-throughput"
+    },
+    {
+      "id": "llm-gateway",
+      "term": "LLM gateway",
+      "pattern": "\\b(?:LLM|AI) gateways?\\b",
+      "flags": "i",
+      "home": "distributed-processing#2-llm-gateway"
+    },
+    {
+      "id": "rate-limits",
+      "term": "Rate limits (RPM / TPM)",
+      "pattern": "\\b[Rr]ate limits?\\b|\\bTPM\\b|\\bRPM\\b",
+      "flags": "",
+      "home": "distributed-processing#3-provider-rate-limits",
+      "definition": "LLM providers restrict",
+      "join": 2
+    },
+    {
+      "id": "batch-inference",
+      "term": "Batch inference",
+      "pattern": "\\bbatch inference\\b",
+      "flags": "i",
+      "home": "distributed-processing#4-batch-inference"
+    },
+    {
+      "id": "async-pipeline",
+      "term": "Async pipeline",
+      "pattern": "\\basync pipelines?\\b",
+      "flags": "i",
+      "home": "distributed-processing#5-async-pipelines"
+    },
+    {
+      "id": "multi-tenancy",
+      "term": "Multi-tenancy",
+      "pattern": "\\bmulti-?tenancy\\b",
+      "flags": "i",
+      "home": "distributed-processing#6-multi-tenancy"
+    },
+    {
+      "id": "rag",
+      "term": "RAG (Retrieval-Augmented Generation)",
+      "pattern": "\\bRAG\\b",
+      "flags": "",
+      "home": "distributed-processing#71-what-is-rag",
+      "definition": "RAG stands for",
+      "join": 3
+    },
+    {
+      "id": "context-management",
+      "term": "Context management",
+      "pattern": "\\bcontext management\\b",
+      "flags": "i",
+      "home": "reliability-and-observability#11-what-is-context-management"
+    },
+    {
+      "id": "queue-based-agents",
+      "term": "Queue-based agents",
+      "pattern": "\\bqueue-based agents?\\b",
+      "flags": "i",
+      "home": "reliability-and-observability#21-what-are-queue-based-agents"
+    },
+    {
+      "id": "idempotency",
+      "term": "Idempotency",
+      "pattern": "\\bidempoten(?:cy|t)\\b",
+      "flags": "i",
+      "home": "reliability-and-observability#31-what-is-idempotency"
+    },
+    {
+      "id": "observability",
+      "term": "Observability",
+      "pattern": "\\bobservability\\b",
+      "flags": "i",
+      "home": "reliability-and-observability#41-what-is-observability"
+    },
+    {
+      "id": "distributed-tracing",
+      "term": "Distributed tracing",
+      "pattern": "\\bdistributed tracing\\b",
+      "flags": "i",
+      "home": "reliability-and-observability#45-distributed-tracing",
+      "definition": "A trace represents"
+    },
+    {
+      "id": "cost-per-request",
+      "term": "Cost per request",
+      "pattern": "\\bcost per request\\b",
+      "flags": "i",
+      "home": "reliability-and-observability#51-what-is-cost-per-request"
+    },
+    {
+      "id": "trajectory-evaluation",
+      "term": "Trajectory evaluation",
+      "pattern": "\\btrajectory evaluations?\\b",
+      "flags": "i",
+      "home": "agent-and-production-evaluations#what-is-trajectory-evaluation",
+      "definition": "A trajectory is the complete sequence",
+      "join": 3
+    },
+    {
+      "id": "regression-suite",
+      "term": "Regression suite",
+      "pattern": "\\bregression suites?\\b",
+      "flags": "i",
+      "home": "agent-and-production-evaluations#what-is-a-regression-suite"
+    },
+    {
+      "id": "ab-testing",
+      "term": "A/B testing",
+      "pattern": "\\bA/B test(?:ing|s)?\\b",
+      "flags": "",
+      "home": "agent-and-production-evaluations#what-is-ab-testing"
+    },
+    {
+      "id": "tracing",
+      "term": "Tracing",
+      "pattern": "\\btracing\\b",
+      "flags": "i",
+      "home": "agent-and-production-evaluations#what-is-tracing"
+    },
+    {
+      "id": "prompt-versioning",
+      "term": "Prompt versioning",
+      "pattern": "\\bprompt versioning\\b",
+      "flags": "i",
+      "home": "agent-and-production-evaluations#what-is-prompt-versioning"
+    },
+    {
+      "id": "prompt-injection",
+      "term": "Prompt injection",
+      "pattern": "\\bprompt injection\\b",
+      "flags": "i",
+      "home": "application-and-llm-security#what-is-prompt-injection"
+    },
+    {
+      "id": "indirect-prompt-injection",
+      "term": "Indirect prompt injection",
+      "pattern": "\\bindirect (?:prompt )?injection\\b",
+      "flags": "i",
+      "home": "application-and-llm-security#what-is-indirect-prompt-injection",
+      "pick": 1,
+      "join": 2
+    },
+    {
+      "id": "jailbreak",
+      "term": "Jailbreak",
+      "pattern": "\\bjailbreak(?:s|ing)?\\b",
+      "flags": "i",
+      "home": "application-and-llm-security#what-is-a-jailbreak"
+    },
+    {
+      "id": "owasp",
+      "term": "OWASP LLM Top 10",
+      "pattern": "\\bOWASP\\b",
+      "flags": "",
+      "home": "application-and-llm-security#4-owasp-llm-top-10",
+      "join": 3
+    },
+    {
+      "id": "input-guardrails",
+      "term": "Input guardrails",
+      "pattern": "\\binput guardrails?\\b",
+      "flags": "i",
+      "home": "application-and-llm-security#what-are-input-guardrails",
+      "join": 2
+    },
+    {
+      "id": "output-validation",
+      "term": "Output validation",
+      "pattern": "\\boutput validation\\b",
+      "flags": "i",
+      "home": "application-and-llm-security#what-is-output-validation"
+    },
+    {
+      "id": "pii",
+      "term": "PII",
+      "pattern": "\\bPII\\b",
+      "flags": "",
+      "home": "application-and-llm-security#what-is-pii",
+      "join": 2
+    },
+    {
+      "id": "least-privilege",
+      "term": "Least privilege",
+      "pattern": "\\bleast[- ]privilege\\b",
+      "flags": "i",
+      "home": "application-and-llm-security#what-is-the-principle-of-least-privilege"
+    },
+    {
+      "id": "sandboxing",
+      "term": "Tool sandboxing",
+      "pattern": "\\bsandbox(?:ing|ed)?\\b",
+      "flags": "i",
+      "home": "application-and-llm-security#what-is-tool-sandboxing"
+    },
+    {
+      "id": "secrets-management",
+      "term": "Secrets management",
+      "pattern": "\\bsecrets management\\b|\\bsecrets? managers?\\b",
+      "flags": "i",
+      "home": "agent-security-and-governance#what-is-secrets-management"
+    },
+    {
+      "id": "agent-authorization",
+      "term": "Agent authorization",
+      "pattern": "\\bagent authori[sz]ation\\b",
+      "flags": "i",
+      "home": "agent-security-and-governance#what-is-agent-authorization"
+    },
+    {
+      "id": "rbac",
+      "term": "RBAC",
+      "pattern": "\\bRBAC\\b",
+      "flags": "",
+      "home": "agent-security-and-governance#b-implement-role-based-authorization-rbac",
+      "definition": "RBAC means",
+      "join": 2
+    },
+    {
+      "id": "data-poisoning",
+      "term": "Data poisoning",
+      "pattern": "\\bdata poisoning\\b",
+      "flags": "i",
+      "home": "agent-security-and-governance#what-is-data-poisoning"
+    },
+    {
+      "id": "content-moderation",
+      "term": "Content moderation",
+      "pattern": "\\bcontent moderation\\b",
+      "flags": "i",
+      "home": "agent-security-and-governance#what-is-content-moderation"
+    },
+    {
+      "id": "audit-logs",
+      "term": "Audit logs",
+      "pattern": "\\baudit logs?\\b",
+      "flags": "i",
+      "home": "agent-security-and-governance#what-are-audit-logs"
+    },
+    {
+      "id": "red-teaming",
+      "term": "Red teaming",
+      "pattern": "\\bred[- ]team(?:ing|s)?\\b",
+      "flags": "i",
+      "home": "agent-security-and-governance#what-is-red-teaming"
+    },
+    {
+      "id": "gguf",
+      "term": "GGUF",
+      "pattern": "\\bGGUF\\b",
+      "flags": "",
+      "home": "local-and-hosted-model-serving#3-gguf",
+      "pick": 1,
+      "join": 2
+    },
+    {
+      "id": "ollama",
+      "term": "Ollama",
+      "pattern": "\\bOllama\\b",
+      "flags": "",
+      "home": "local-and-hosted-model-serving#ollama-vs-llamacpp",
+      "definition": "A higher-level tool"
+    },
+    {
+      "id": "llama-cpp",
+      "term": "llama.cpp",
+      "pattern": "\\bllama\\.cpp\\b",
+      "flags": "",
+      "home": "local-and-hosted-model-serving#ollama-vs-llamacpp",
+      "definition": "A lower-level inference engine"
+    },
+    {
+      "id": "gpu-memory",
+      "term": "GPU memory (VRAM)",
+      "pattern": "\\bVRAM\\b|\\bGPU memory\\b",
+      "flags": "",
+      "home": "local-and-hosted-model-serving#what-is-gpu-memory"
+    },
+    {
+      "id": "quantization",
+      "term": "Quantization",
+      "pattern": "\\bquanti[sz]ation\\b",
+      "flags": "i",
+      "home": "local-and-hosted-model-serving#5-quantization",
+      "pick": 1
+    },
+    {
+      "id": "vllm",
+      "term": "vLLM",
+      "pattern": "\\bvLLM\\b",
+      "flags": "",
+      "home": "high-performance-inference#what-is-vllm",
+      "join": 2
+    },
+    {
+      "id": "paged-attention",
+      "term": "PagedAttention",
+      "pattern": "\\bPagedAttention\\b",
+      "flags": "",
+      "home": "high-performance-inference#3-pagedattention",
+      "definition": "PagedAttention was introduced in the vLLM research paper.",
+      "join": 4
+    },
+    {
+      "id": "continuous-batching",
+      "term": "Continuous batching",
+      "pattern": "\\bcontinuous batching\\b",
+      "flags": "i",
+      "home": "high-performance-inference#what-is-continuous-batching"
+    },
+    {
+      "id": "speculative-decoding",
+      "term": "Speculative decoding",
+      "pattern": "\\bspeculative decoding\\b",
+      "flags": "i",
+      "home": "high-performance-inference#what-is-speculative-decoding"
+    },
+    {
+      "id": "docker",
+      "term": "Docker",
+      "pattern": "\\bDocker\\b",
+      "flags": "",
+      "mark": false,
+      "home": "containerization-and-orchestration#11-what-is-docker"
+    },
+    {
+      "id": "docker-compose",
+      "term": "Docker Compose",
+      "pattern": "\\bDocker Compose\\b",
+      "flags": "",
+      "home": "containerization-and-orchestration#21-what-is-docker-compose"
+    },
+    {
+      "id": "kubernetes",
+      "term": "Kubernetes",
+      "pattern": "\\bKubernetes\\b|\\bK8s\\b",
+      "flags": "",
+      "home": "containerization-and-orchestration#31-what-is-kubernetes",
+      "join": 3
+    },
+    {
+      "id": "autoscaling",
+      "term": "Autoscaling",
+      "pattern": "\\bautoscaling\\b",
+      "flags": "i",
+      "home": "containerization-and-orchestration#41-what-is-autoscaling"
+    },
+    {
+      "id": "cold-start",
+      "term": "Cold start",
+      "pattern": "\\bcold starts?\\b",
+      "flags": "i",
+      "home": "containerization-and-orchestration#51-what-is-a-cold-start"
+    },
+    {
+      "id": "model-versioning",
+      "term": "Model versioning",
+      "pattern": "\\bmodel versioning\\b",
+      "flags": "i",
+      "home": "containerization-and-orchestration#61-what-is-model-versioning"
+    },
+    {
+      "id": "model-registry",
+      "term": "Model registry",
+      "pattern": "\\bmodel registry\\b",
+      "flags": "i",
+      "home": "containerization-and-orchestration#64-what-is-a-model-registry"
+    },
+    {
+      "id": "canary-release",
+      "term": "Canary release",
+      "pattern": "\\bcanary (?:release|deployment)s?\\b",
+      "flags": "i",
+      "home": "containerization-and-orchestration#71-what-is-a-canary-release"
+    },
+    {
+      "id": "shadow-traffic",
+      "term": "Shadow traffic",
+      "pattern": "\\bshadow traffic\\b",
+      "flags": "i",
+      "home": "production-deployment#what-is-shadow-traffic"
+    },
+    {
+      "id": "drift",
+      "term": "Drift",
+      "pattern": "\\b(?:data|model|concept|prompt) drift\\b|\\bdrift monitoring\\b",
+      "flags": "i",
+      "patternMissesTerm": true,
+      "home": "production-deployment#what-is-drift"
+    },
+    {
+      "id": "slo",
+      "term": "SLO (service level objective)",
+      "pattern": "\\bSLOs?\\b",
+      "flags": "",
+      "home": "production-deployment#what-is-an-slo",
+      "join": 2
+    },
+    {
+      "id": "error-budget",
+      "term": "Error budget",
+      "pattern": "\\berror budgets?\\b",
+      "flags": "i",
+      "home": "production-deployment#what-is-an-error-budget"
+    },
+    {
+      "id": "multi-region",
+      "term": "Multi-region deployment",
+      "pattern": "\\bmulti-region\\b",
+      "flags": "i",
+      "home": "production-deployment#what-is-multi-region-deployment"
+    }
+  ]
+}

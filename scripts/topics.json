@@ -1,0 +1,21 @@
+[
+  {"slug": "llm-fundamentals", "title": "LLM Fundamentals", "url": "https://chatgpt.com/share/6b0940d0-6cac-83ee-b065-66085a6050bd"},
+  {"slug": "prompting-and-model-capabilities", "title": "Prompting and model capabilities", "url": "https://chatgpt.com/share/6b094077-5d70-83ee-a4bc-328942101a64"},
+  {"slug": "embeddings-vector-databases-semantic-search", "title": "Embeddings, Vector Databases & Semantic Search", "url": "https://chatgpt.com/share/6b0940bf-b1a8-83ec-b18f-95b65c0be000"},
+  {"slug": "advanced-rag-concepts", "title": "Advanced RAG Concepts", "url": "https://chatgpt.com/share/6b094098-89ec-83e8-897f-7fda7d915b44"},
+  {"slug": "rag-optimization", "title": "RAG optimization", "url": "https://chatgpt.com/share/6b0c60dd-f27c-83ec-9f6d-c6df88e6ba10"},
+  {"slug": "rag-and-llm-evaluation", "title": "RAG and LLM evaluation", "url": "https://chatgpt.com/share/6b11b736-ec18-83ee-9834-9884dc7fefb9"},
+  {"slug": "agent-fundamentals", "title": "Agent fundamentals", "url": "https://chatgpt.com/share/6b0d7a5b-80dc-83ee-8f83-607df39cf2e4"},
+  {"slug": "advanced-agent-architectures", "title": "Advanced agent architectures", "url": "https://chatgpt.com/share/6b0f0d2f-a6e0-83ee-bb9b-ba52bba38e43"},
+  {"slug": "mcp-and-agent-communication", "title": "MCP and agent communication", "url": "https://chatgpt.com/share/6b0fa7ea-5bd8-83ee-b1e9-97831890fabc"},
+  {"slug": "caching-and-model-routing", "title": "Caching and model routing", "url": "https://chatgpt.com/share/6b12e12d-69ec-83ee-8e4f-42f08279a5a6"},
+  {"slug": "distributed-processing", "title": "LLM systems at scale", "url": "https://chatgpt.com/share/6b130f07-e7b4-83ec-8e66-f2e5c060b833"},
+  {"slug": "reliability-and-observability", "title": "Reliability and observability", "url": "https://chatgpt.com/share/6b146849-3510-83ee-8b46-991570f4d659"},
+  {"slug": "agent-and-production-evaluations", "title": "Agent and production evaluations", "url": "https://chatgpt.com/share/6b11c426-bb8c-83e8-abef-42a575f51826"},
+  {"slug": "application-and-llm-security", "title": "Application and LLM security", "url": "https://chatgpt.com/share/6b164b04-2164-83e8-9e4d-ec0a0086e133"},
+  {"slug": "agent-security-and-governance", "title": "Agent security and governance", "url": "https://chatgpt.com/share/6b18e0d0-8d9c-83e8-9f19-858f43c53f24"},
+  {"slug": "local-and-hosted-model-serving", "title": "Local and hosted model serving", "url": "https://chatgpt.com/share/6b1a8fe1-f7fc-83e8-b17a-deb5b74b13a9"},
+  {"slug": "high-performance-inference", "title": "High-performance inference", "url": "https://chatgpt.com/share/6b1a95bd-addc-83e8-983c-83af32d18856"},
+  {"slug": "containerization-and-orchestration", "title": "Containerization and orchestration", "url": "https://chatgpt.com/share/6b1ba371-d0e4-83ec-854d-133b9b3597c4"},
+  {"slug": "production-deployment", "title": "Production deployment", "url": "https://chatgpt.com/share/6b1da8ba-fb28-83e8-949e-1635aa91b40c"}
+]

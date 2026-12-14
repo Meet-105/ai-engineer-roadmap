@@ -1,0 +1,241 @@
+{
+  "_about": "Editorial layer for the clean reading view. Nothing here rewrites text: listed items are hidden by default and come back with the 'Show original' toggle. scripts/build_content.py refuses entries that don't resolve, and scripts/check_site.py --fidelity verifies the default view hides exactly these items.",
+  "rules": {
+    "hiddenSections": "Hide a whole section only when it is mostly about the original asker's own setup. It is replaced by a numbered 'Personal note (hidden) · show' line, so numbering stays honest.",
+    "hiddenAsides": "Hide a paragraph only when it describes the asker's own projects or history, refers to the chat itself, or claims prior study that this site's order hasn't covered yet. First-person advice and accurate 'so far you've studied…' lines stay.",
+    "chatUi": "ChatGPT interface parts that read as chat, not course: the raw prompt, the 'Worked for …' line, the suggested follow-up prompts ('If you want, I can: …') and 'Memory' citation pills.",
+    "images": "Web-search images are collapsed per group into one line and load nothing until 'show'. Real teaching diagrams on the keep-list stay inline."
+  },
+  "chatUi": [
+    "prompt",
+    "recap",
+    "followups",
+    "memoryCite"
+  ],
+  "hiddenSections": [
+    {
+      "slug": "local-and-hosted-model-serving",
+      "section": "a-note-about-your-previous-local-llm-experiments",
+      "heading": "A note about your previous local LLM experiments",
+      "reason": "About the asker's own earlier Ollama setup, not general teaching."
+    }
+  ],
+  "hiddenAsides": [
+    {
+      "slug": "llm-fundamentals",
+      "text": "Let's connect this to your RAG learning.",
+      "reason": "Refers to the asker's own RAG study; on this site RAG comes after this topic."
+    },
+    {
+      "slug": "prompting-and-model-capabilities",
+      "text": "Considering your goal of becoming a stronger AI Engineer and your existing experience with Python, hosted Llama models, and RAG implementation, I would prioritize these three areas:",
+      "reason": "About the asker's own goals and experience."
+    },
+    {
+      "slug": "embeddings-vector-databases-semantic-search",
+      "text": "One additional point: Since you've already explored Chroma, HuggingFace embeddings, and retrieval evaluation in your RAG work, a particularly valuable next step would be to implement the same retrieval pipeline using ",
+      "reason": "About the asker's own earlier RAG work."
+    },
+    {
+      "slug": "advanced-rag-concepts",
+      "text": "The topics you've listed are extremely important when moving from basic RAG (Retrieval-Augmented Generation) to ",
+      "reason": "Refers to the chat prompt ('the topics you've listed'), which the clean view hides."
+    },
+    {
+      "slug": "advanced-rag-concepts",
+      "text": "For your existing RAG project using Chroma, LangChain, and your evaluation pipeline, I'd approach implementation in this order:",
+      "reason": "About the asker's own RAG project and stack."
+    },
+    {
+      "slug": "rag-and-llm-evaluation",
+      "text": "Since you've been working with a RAG pipeline using ChromaDB, Hugging Face embeddings, retrieval evaluation and MRR/NDCG, here's how I'd extend that architecture.",
+      "reason": "About the asker's own RAG pipeline."
+    },
+    {
+      "slug": "reliability-and-observability",
+      "text": "Until now, you've studied RAG, agent loops, LangGraph, MCP, A2A, evaluations, model routing, caching, and inference optimization. These topics connect those concepts to the operational side of AI engineering.",
+      "reason": "Says inference optimization was already studied; on this site it comes later (High-performance inference)."
+    },
+    {
+      "slug": "agent-and-production-evaluations",
+      "text": "Since your existing RAG project uses ChromaDB, Hugging Face embeddings and MRR/NDCG, I would keep these dimensions:",
+      "reason": "About the asker's own RAG project."
+    },
+    {
+      "slug": "agent-and-production-evaluations",
+      "text": "For your next practical step, I'd recommend implementing regression evaluations, tracing and CI integration in your existing RAG project before moving on to production monitoring.",
+      "reason": "About the asker's own RAG project."
+    },
+    {
+      "slug": "agent-and-production-evaluations",
+      "text": "You already have an evaluation implementation using ChromaDB, Hugging Face embeddings, MRR, nDCG and answer-quality metrics.",
+      "reason": "Opens section 12 by describing the asker's own evaluation project; the suggested folder layout and roadmap table after it stay."
+    },
+    {
+      "slug": "agent-and-production-evaluations",
+      "text": "You can extend that project into a production-oriented evaluation framework.",
+      "reason": "Continues the description of the asker's own project ('that project')."
+    },
+    {
+      "slug": "agent-and-production-evaluations",
+      "text": "This would turn your current evaluation experiment into a much more complete AI engineering project. ",
+      "reason": "Closes section 12 about the asker's own project ('your current evaluation experiment')."
+    }
+  ],
+  "imageKeep": [
+    {
+      "slug": "llm-fundamentals",
+      "id": "a588d0a9-b3f2-5d84-b96a-e7dbc7573701",
+      "title": "Transformers | João A. Leite",
+      "source": "joaoaleite.github.io",
+      "reason": "Annotated original Transformer architecture"
+    },
+    {
+      "slug": "llm-fundamentals",
+      "id": "a4e63692-5937-5d73-bfab-3b417068dc56",
+      "title": "Fast Self-Attention Mechanisms: MQA, GQA, SWA, Flash and Page Attentions | by LM Po | Medium",
+      "source": "medium.com",
+      "reason": "Multi-head attention (Q, K, V per head)"
+    },
+    {
+      "slug": "llm-fundamentals",
+      "id": "5119788c-1d78-53c4-8c97-c032929b9315",
+      "title": "Giving the Model a Sense of Order - Positional Encoding",
+      "source": "algo.monster",
+      "reason": "Token and position embeddings combined"
+    },
+    {
+      "slug": "embeddings-vector-databases-semantic-search",
+      "id": "a588d0a9-b3f2-5d84-b96a-e7dbc7573701",
+      "title": "What is a Vector Database? Essential Guide for GenAI Developers",
+      "source": "psitrontech.com",
+      "reason": "Cosine similarity as the angle between vectors"
+    },
+    {
+      "slug": "embeddings-vector-databases-semantic-search",
+      "id": "c189f3c2-2d9a-5755-b42c-a953495500b9",
+      "title": "HNSW for Vector Databases Explained | Siddharth Jain",
+      "source": "sidjain1412.github.io",
+      "reason": "HNSW layered graph search"
+    },
+    {
+      "slug": "embeddings-vector-databases-semantic-search",
+      "id": "205d3d38-6f14-5261-8274-1e5ee3093af0",
+      "title": "Inverted File Index (IVF) in Vector Similarity Search",
+      "source": "velodb.io",
+      "reason": "IVF clusters (Voronoi cells) and probing"
+    },
+    {
+      "slug": "agent-fundamentals",
+      "id": "caeda85d-331b-5956-b5d3-e030ea256046",
+      "title": "AI Agents 101: From Concept to Code (No Frameworks Required) | by Kamil Tustanowski | Medium",
+      "source": "medium.com",
+      "reason": "ReAct Think → Act → Observe cycle"
+    },
+    {
+      "slug": "agent-fundamentals",
+      "id": "6a501449-4b60-543b-91b6-71a191bd9f68",
+      "title": "Reflective Loop Pattern: The LLM-Powered Self-Improving AI Architecture | by Vijay Patil | Medium",
+      "source": "medium.com",
+      "reason": "Reflection loop: writer and critic"
+    },
+    {
+      "slug": "agent-fundamentals",
+      "id": "a4e63692-5937-5d73-bfab-3b417068dc56",
+      "title": "Understanding context engineering for generative AI - AWS Prescriptive Guidance",
+      "source": "docs.aws.amazon.com",
+      "reason": "What goes into the context window (AWS Prescriptive Guidance)"
+    },
+    {
+      "slug": "agent-fundamentals",
+      "id": "5119788c-1d78-53c4-8c97-c032929b9315",
+      "title": "What is Context Engineering",
+      "source": "newsletter.systemdesign.one",
+      "reason": "Context before and after compaction"
+    },
+    {
+      "slug": "advanced-agent-architectures",
+      "id": "a588d0a9-b3f2-5d84-b96a-e7dbc7573701",
+      "title": "Grep Engineering Blog",
+      "source": "blog.parcha.dev",
+      "reason": "Multi-agent handoff flow"
+    },
+    {
+      "slug": "advanced-agent-architectures",
+      "id": "339f3929-b005-5464-9db1-8a1b00da4b7e",
+      "title": "Multi-Agent AI Systems: Working, Architecture, and Testing [2026]",
+      "source": "testmuai.com",
+      "reason": "Orchestrator–worker pattern"
+    },
+    {
+      "slug": "mcp-and-agent-communication",
+      "id": "a588d0a9-b3f2-5d84-b96a-e7dbc7573701",
+      "title": "Before and After MCP: The Evolution of AI Tool Integration - DEV Community",
+      "source": "dev.to",
+      "reason": "MCP host, clients and servers"
+    },
+    {
+      "slug": "mcp-and-agent-communication",
+      "id": "339f3929-b005-5464-9db1-8a1b00da4b7e",
+      "title": "Multi-agent patterns | Microsoft Learn",
+      "source": "learn.microsoft.com",
+      "reason": "Agents connected with A2A, tools with MCP (Microsoft Learn)"
+    },
+    {
+      "slug": "distributed-processing",
+      "id": "a588d0a9-b3f2-5d84-b96a-e7dbc7573701",
+      "title": "Kubernetes Resource Units Explained - Ajit Singh",
+      "source": "singhajit.com",
+      "reason": "Multi-tenancy: shared database"
+    },
+    {
+      "slug": "distributed-processing",
+      "id": "339f3929-b005-5464-9db1-8a1b00da4b7e",
+      "title": "Dynamic Multi Tenancy with Spring Boot, Hibernate and Liquibase Part 4: Implement the Schema-per-tenant pattern using Hibernate | Callista",
+      "source": "callistaenterprise.se",
+      "reason": "Multi-tenancy: separate schemas"
+    },
+    {
+      "slug": "distributed-processing",
+      "id": "caeda85d-331b-5956-b5d3-e030ea256046",
+      "title": "SaaS Architecture: Types, Tenancy Models, Benefits, and more",
+      "source": "simform.com",
+      "reason": "Multi-tenancy: database per tenant"
+    },
+    {
+      "slug": "containerization-and-orchestration",
+      "id": "a588d0a9-b3f2-5d84-b96a-e7dbc7573701",
+      "title": "5  Modifying Containers – Containers for Scientists",
+      "source": "hutchdatascience.org",
+      "reason": "Dockerfile → image → container"
+    },
+    {
+      "slug": "containerization-and-orchestration",
+      "id": "caeda85d-331b-5956-b5d3-e030ea256046",
+      "title": "Red Hat OpenShift vs Kubernetes: A Complete Comparison Guide",
+      "source": "wallarm.com",
+      "reason": "Kubernetes control plane and worker nodes"
+    },
+    {
+      "slug": "containerization-and-orchestration",
+      "id": "6a501449-4b60-543b-91b6-71a191bd9f68",
+      "title": "Kubernetes Cost Optimization",
+      "source": "perfectscale.io",
+      "reason": "Horizontal Pod Autoscaler loop"
+    },
+    {
+      "slug": "containerization-and-orchestration",
+      "id": "eac36d13-dd19-5522-8e8e-ff2ed1602705",
+      "title": "The model registry | Theory",
+      "source": "campus.datacamp.com",
+      "reason": "Model registry lifecycle"
+    },
+    {
+      "slug": "containerization-and-orchestration",
+      "id": "a4e63692-5937-5d73-bfab-3b417068dc56",
+      "title": "How to Use Python to Create and Implement Microservices",
+      "source": "sayonetech.com",
+      "reason": "Canary release traffic split"
+    }
+  ]
+}

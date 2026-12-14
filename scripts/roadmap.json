@@ -1,0 +1,817 @@
+{
+  "phases": [
+    {
+      "id": "foundations",
+      "title": "Foundations",
+      "color": "#8b7bff",
+      "summary": "How LLMs read, attend, remember and generate — and how to steer them with prompts, tools and structured outputs."
+    },
+    {
+      "id": "retrieval",
+      "title": "Retrieval & RAG",
+      "color": "#22c3d6",
+      "summary": "Represent meaning as vectors, retrieve the right context, then measure retrieval and answer quality."
+    },
+    {
+      "id": "agents",
+      "title": "Agents",
+      "color": "#f5a524",
+      "summary": "Loops that reason, call tools, keep memory and coordinate with other agents and tools over MCP and A2A."
+    },
+    {
+      "id": "scale",
+      "title": "Scale & Reliability",
+      "color": "#ff8a3d",
+      "summary": "Caching, routing, gateways, batching and queues for real traffic, plus the tracing and cost data to run it reliably."
+    },
+    {
+      "id": "evaluation-security",
+      "title": "Evaluation & Security",
+      "color": "#f0568c",
+      "summary": "Prove quality in CI and production, then defend against injection, leakage and misuse with guardrails, authorization and governance."
+    },
+    {
+      "id": "serving",
+      "title": "Serving & Deployment",
+      "color": "#4c9dff",
+      "summary": "Run models locally or on GPUs, serve them fast and ship them safely."
+    }
+  ],
+  "topicPhases": {
+    "llm-fundamentals": "foundations",
+    "prompting-and-model-capabilities": "foundations",
+    "embeddings-vector-databases-semantic-search": "retrieval",
+    "advanced-rag-concepts": "retrieval",
+    "rag-optimization": "retrieval",
+    "rag-and-llm-evaluation": "retrieval",
+    "agent-fundamentals": "agents",
+    "advanced-agent-architectures": "agents",
+    "mcp-and-agent-communication": "agents",
+    "caching-and-model-routing": "scale",
+    "distributed-processing": "scale",
+    "reliability-and-observability": "scale",
+    "agent-and-production-evaluations": "evaluation-security",
+    "application-and-llm-security": "evaluation-security",
+    "agent-security-and-governance": "evaluation-security",
+    "local-and-hosted-model-serving": "serving",
+    "high-performance-inference": "serving",
+    "containerization-and-orchestration": "serving",
+    "production-deployment": "serving"
+  },
+  "relations": [
+    {
+      "from": "llm-fundamentals",
+      "to": "prompting-and-model-capabilities",
+      "label": "Prompts are tokens inside a context window"
+    },
+    {
+      "from": "llm-fundamentals",
+      "to": "embeddings-vector-databases-semantic-search",
+      "label": "Text becomes vectors that capture meaning"
+    },
+    {
+      "from": "llm-fundamentals",
+      "to": "high-performance-inference",
+      "label": "KV cache and token-by-token decoding drive serving speed"
+    },
+    {
+      "from": "llm-fundamentals",
+      "to": "local-and-hosted-model-serving",
+      "label": "Parameter count and precision decide memory"
+    },
+    {
+      "from": "prompting-and-model-capabilities",
+      "to": "agent-fundamentals",
+      "label": "Function calling is the agent's action interface"
+    },
+    {
+      "from": "prompting-and-model-capabilities",
+      "to": "caching-and-model-routing",
+      "label": "Prompt caching and streaming at production scale"
+    },
+    {
+      "from": "prompting-and-model-capabilities",
+      "to": "application-and-llm-security",
+      "label": "System prompts can be overridden by injection"
+    },
+    {
+      "from": "prompting-and-model-capabilities",
+      "to": "local-and-hosted-model-serving",
+      "label": "LoRA, quantization and distillation shrink models"
+    },
+    {
+      "from": "embeddings-vector-databases-semantic-search",
+      "to": "advanced-rag-concepts",
+      "label": "Vector search is one half of hybrid retrieval"
+    },
+    {
+      "from": "embeddings-vector-databases-semantic-search",
+      "to": "caching-and-model-routing",
+      "label": "Semantic caching compares query embeddings"
+    },
+    {
+      "from": "advanced-rag-concepts",
+      "to": "rag-optimization",
+      "label": "Rerank, cite and measure what was retrieved"
+    },
+    {
+      "from": "rag-optimization",
+      "to": "rag-and-llm-evaluation",
+      "label": "Context precision and recall become eval metrics"
+    },
+    {
+      "from": "rag-optimization",
+      "to": "agent-fundamentals",
+      "label": "Agentic RAG lets the agent decide when to retrieve"
+    },
+    {
+      "from": "agent-fundamentals",
+      "to": "advanced-agent-architectures",
+      "label": "From one loop to cooperating agents"
+    },
+    {
+      "from": "agent-fundamentals",
+      "to": "mcp-and-agent-communication",
+      "label": "MCP standardizes tools and context for agents"
+    },
+    {
+      "from": "advanced-agent-architectures",
+      "to": "mcp-and-agent-communication",
+      "label": "A2A lets agents delegate to other agents"
+    },
+    {
+      "from": "advanced-agent-architectures",
+      "to": "agent-and-production-evaluations",
+      "label": "Trajectory evals check multi-step behaviour"
+    },
+    {
+      "from": "advanced-agent-architectures",
+      "to": "agent-security-and-governance",
+      "label": "Human-in-the-loop becomes human approval"
+    },
+    {
+      "from": "rag-and-llm-evaluation",
+      "to": "agent-and-production-evaluations",
+      "label": "Offline evals extend into CI and online evals"
+    },
+    {
+      "from": "reliability-and-observability",
+      "to": "agent-and-production-evaluations",
+      "label": "Traces and cost data power production evals"
+    },
+    {
+      "from": "agent-and-production-evaluations",
+      "to": "production-deployment",
+      "label": "Online evals and A/B tests guide rollouts"
+    },
+    {
+      "from": "caching-and-model-routing",
+      "to": "distributed-processing",
+      "label": "Gateways apply routing, fallbacks and limits"
+    },
+    {
+      "from": "caching-and-model-routing",
+      "to": "production-deployment",
+      "label": "Fallbacks grow into multi-provider failover"
+    },
+    {
+      "from": "distributed-processing",
+      "to": "reliability-and-observability",
+      "label": "Queues and async work need idempotency and tracing"
+    },
+    {
+      "from": "distributed-processing",
+      "to": "high-performance-inference",
+      "label": "Throughput vs latency trade-offs in batching"
+    },
+    {
+      "from": "mcp-and-agent-communication",
+      "to": "agent-security-and-governance",
+      "label": "MCP server trust and tool authorization"
+    },
+    {
+      "from": "application-and-llm-security",
+      "to": "agent-security-and-governance",
+      "label": "From app guardrails to agent governance"
+    },
+    {
+      "from": "local-and-hosted-model-serving",
+      "to": "high-performance-inference",
+      "label": "vLLM serves self-hosted models efficiently"
+    },
+    {
+      "from": "high-performance-inference",
+      "to": "containerization-and-orchestration",
+      "label": "Inference servers ship as containers on GPU nodes"
+    },
+    {
+      "from": "containerization-and-orchestration",
+      "to": "production-deployment",
+      "label": "Canary releases lead to shadow traffic and multi-region"
+    },
+    {
+      "from": "reliability-and-observability",
+      "to": "production-deployment",
+      "label": "Observability powers SLOs, drift and cost dashboards"
+    }
+  ],
+  "_crossLinks": "Concepts taught in more than one guide. Each has one home section; the site shows 'Covered in depth in …' next to the other sections and 'Also covered in …' at the home. These are site callouts, never edits to the guide text.",
+  "crossLinks": [
+    {
+      "label": "Context precision",
+      "home": "rag-and-llm-evaluation#9-context-precision",
+      "also": [
+        {
+          "at": "rag-optimization#6-context-precision"
+        }
+      ]
+    },
+    {
+      "label": "Context recall",
+      "home": "rag-and-llm-evaluation#10-context-recall",
+      "also": [
+        {
+          "at": "rag-optimization#7-context-recall"
+        }
+      ]
+    },
+    {
+      "label": "Hybrid search",
+      "home": "advanced-rag-concepts#3-hybrid-search",
+      "also": [
+        {
+          "at": "embeddings-vector-databases-semantic-search#112-hybrid-search"
+        }
+      ]
+    },
+    {
+      "label": "Metadata filters",
+      "home": "advanced-rag-concepts#8-metadata-filters",
+      "also": [
+        {
+          "at": "embeddings-vector-databases-semantic-search#111-metadata-filtering"
+        }
+      ]
+    },
+    {
+      "label": "Reranking",
+      "home": "rag-optimization#2-reranking",
+      "also": [
+        {
+          "at": "embeddings-vector-databases-semantic-search#113-reranking"
+        }
+      ]
+    },
+    {
+      "label": "KV cache",
+      "home": "high-performance-inference#first-understand-the-kv-cache",
+      "also": [
+        {
+          "at": "llm-fundamentals#6-kv-cache-key-value-cache",
+          "note": "introduction"
+        }
+      ]
+    },
+    {
+      "label": "Quantization",
+      "home": "local-and-hosted-model-serving#5-quantization",
+      "also": [
+        {
+          "at": "prompting-and-model-capabilities#11-quantization"
+        }
+      ]
+    },
+    {
+      "label": "Streaming",
+      "home": "caching-and-model-routing#6-streaming-responses",
+      "also": [
+        {
+          "at": "prompting-and-model-capabilities#6-streaming"
+        }
+      ]
+    },
+    {
+      "label": "Fallbacks",
+      "home": "caching-and-model-routing#2-fallbacks",
+      "also": [
+        {
+          "at": "production-deployment#5-fallback-providers",
+          "note": "multi-provider failover"
+        }
+      ]
+    },
+    {
+      "label": "Red teaming",
+      "home": "agent-security-and-governance#10-red-teaming",
+      "also": [
+        {
+          "at": "agent-and-production-evaluations#10-red-team-evaluations"
+        },
+        {
+          "at": "application-and-llm-security#12-microsoft-ai-red-teaming"
+        }
+      ]
+    },
+    {
+      "label": "RAG vs fine-tuning",
+      "home": "distributed-processing#7-rag-vs-fine-tuning",
+      "also": [
+        {
+          "at": "prompting-and-model-capabilities#9-fine-tuning-vs-prompting"
+        }
+      ]
+    },
+    {
+      "label": "Context management",
+      "home": "agent-fundamentals#9-context-engineering",
+      "also": [
+        {
+          "at": "reliability-and-observability#1-context-management"
+        }
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "tokenization",
+      "label": "Tokenization",
+      "pattern": "\\btokeni[sz](?:ation|ers?|ed|e)\\b"
+    },
+    {
+      "id": "context-window",
+      "label": "Context window",
+      "pattern": "\\bcontext windows?\\b"
+    },
+    {
+      "id": "kv-cache",
+      "label": "KV cache",
+      "pattern": "\\bKV[- ]cach(?:e|es|ing)\\b"
+    },
+    {
+      "id": "attention",
+      "label": "Attention",
+      "pattern": "\\b(?:self-)?attention\\b"
+    },
+    {
+      "id": "temperature",
+      "label": "Temperature / top-p",
+      "pattern": "\\btemperature\\b|\\btop-p\\b"
+    },
+    {
+      "id": "reasoning-models",
+      "label": "Reasoning models",
+      "pattern": "\\breasoning models?\\b"
+    },
+    {
+      "id": "embeddings",
+      "label": "Embeddings",
+      "pattern": "\\bembeddings?\\b"
+    },
+    {
+      "id": "cosine",
+      "label": "Cosine similarity",
+      "pattern": "\\bcosine\\b"
+    },
+    {
+      "id": "vector-db",
+      "label": "Vector database",
+      "pattern": "\\bvector (?:databases?|DBs?|stores?)\\b"
+    },
+    {
+      "id": "pgvector",
+      "label": "pgvector",
+      "pattern": "\\bpgvector\\b"
+    },
+    {
+      "id": "ann-hnsw",
+      "label": "ANN / HNSW",
+      "pattern": "\\bHNSW\\b|\\bapproximate nearest[- ]neighbou?r\\b|\\bANN\\b"
+    },
+    {
+      "id": "chunking",
+      "label": "Chunking",
+      "pattern": "\\bchunk(?:s|ing|ed)?\\b"
+    },
+    {
+      "id": "bm25",
+      "label": "BM25 / keyword search",
+      "pattern": "\\bBM25\\b|\\bkeyword search\\b"
+    },
+    {
+      "id": "hybrid-search",
+      "label": "Hybrid search",
+      "pattern": "\\bhybrid (?:search|retrieval)\\b"
+    },
+    {
+      "id": "reranking",
+      "label": "Reranking",
+      "pattern": "\\bre-?rank(?:ing|ers?|ed)?\\b"
+    },
+    {
+      "id": "metadata-filters",
+      "label": "Metadata filters",
+      "pattern": "\\bmetadata filter(?:s|ing)?\\b"
+    },
+    {
+      "id": "rag",
+      "label": "RAG",
+      "pattern": "\\bRAG\\b|\\bretrieval[- ]augmented generation\\b"
+    },
+    {
+      "id": "graphrag",
+      "label": "GraphRAG",
+      "pattern": "\\bGraphRAG\\b"
+    },
+    {
+      "id": "agentic-rag",
+      "label": "Agentic RAG",
+      "pattern": "\\bagentic RAG\\b"
+    },
+    {
+      "id": "system-prompt",
+      "label": "System prompts",
+      "pattern": "\\bsystem prompts?\\b"
+    },
+    {
+      "id": "few-shot",
+      "label": "Few-shot prompting",
+      "pattern": "\\bfew-shot\\b"
+    },
+    {
+      "id": "structured-outputs",
+      "label": "Structured outputs",
+      "pattern": "\\bstructured outputs?\\b|\\bJSON schema\\b"
+    },
+    {
+      "id": "tool-calling",
+      "label": "Tool / function calling",
+      "pattern": "\\b(?:tool|function) call(?:ing|s)?\\b"
+    },
+    {
+      "id": "streaming",
+      "label": "Streaming",
+      "pattern": "\\bstreaming\\b"
+    },
+    {
+      "id": "prompt-caching",
+      "label": "Prompt / prefix caching",
+      "pattern": "\\b(?:prompt|prefix) cach(?:e|es|ing)\\b"
+    },
+    {
+      "id": "semantic-caching",
+      "label": "Semantic caching",
+      "pattern": "\\bsemantic cach(?:e|es|ing)\\b"
+    },
+    {
+      "id": "hallucination",
+      "label": "Hallucination",
+      "pattern": "\\bhallucinat\\w*"
+    },
+    {
+      "id": "fine-tuning",
+      "label": "Fine-tuning",
+      "pattern": "\\bfine-?tun(?:e|es|ing|ed)\\b"
+    },
+    {
+      "id": "lora",
+      "label": "LoRA",
+      "pattern": "\\bQ?LoRA\\b"
+    },
+    {
+      "id": "quantization",
+      "label": "Quantization",
+      "pattern": "\\bquanti[sz]\\w*"
+    },
+    {
+      "id": "distillation",
+      "label": "Distillation",
+      "pattern": "\\bdistill\\w*"
+    },
+    {
+      "id": "agent-loop",
+      "label": "Agent loop",
+      "pattern": "\\bagent loops?\\b"
+    },
+    {
+      "id": "react",
+      "label": "ReAct",
+      "pattern": "\\bReAct\\b",
+      "caseSensitive": true
+    },
+    {
+      "id": "planning",
+      "label": "Planning",
+      "pattern": "\\bplanning\\b|\\bplanner\\b"
+    },
+    {
+      "id": "reflection",
+      "label": "Reflection",
+      "pattern": "\\breflection\\b"
+    },
+    {
+      "id": "memory",
+      "label": "Agent memory",
+      "pattern": "\\b(?:short|long)-term memory\\b"
+    },
+    {
+      "id": "context-engineering",
+      "label": "Context engineering",
+      "pattern": "\\bcontext (?:engineering|management|compaction)\\b"
+    },
+    {
+      "id": "langgraph",
+      "label": "LangGraph",
+      "pattern": "\\bLangGraph\\b"
+    },
+    {
+      "id": "multi-agent",
+      "label": "Multi-agent",
+      "pattern": "\\bmulti-agents?\\b"
+    },
+    {
+      "id": "hitl",
+      "label": "Human-in-the-loop",
+      "pattern": "\\bhuman[- ]in[- ]the[- ]loop\\b|\\bhuman approval\\b|\\bHITL\\b"
+    },
+    {
+      "id": "checkpoints",
+      "label": "State & checkpoints",
+      "pattern": "\\bcheckpoint(?:s|er|ing)?\\b"
+    },
+    {
+      "id": "mcp",
+      "label": "MCP",
+      "pattern": "\\bMCP\\b|\\bModel Context Protocol\\b"
+    },
+    {
+      "id": "a2a",
+      "label": "A2A",
+      "pattern": "\\bA2A\\b"
+    },
+    {
+      "id": "computer-use",
+      "label": "Computer use",
+      "pattern": "\\bcomputer use\\b"
+    },
+    {
+      "id": "llm-judge",
+      "label": "LLM-as-a-judge",
+      "pattern": "\\bLLM-as-a-judge\\b|\\bLLM judges?\\b"
+    },
+    {
+      "id": "golden-dataset",
+      "label": "Golden datasets",
+      "pattern": "\\bgolden (?:datasets?|sets?)\\b"
+    },
+    {
+      "id": "faithfulness",
+      "label": "Faithfulness",
+      "pattern": "\\bfaithful\\w*"
+    },
+    {
+      "id": "context-precision-recall",
+      "label": "Context precision / recall",
+      "pattern": "\\bcontext (?:precision|recall)\\b"
+    },
+    {
+      "id": "ranking-metrics",
+      "label": "Recall@k / MRR / nDCG",
+      "pattern": "\\brecall@k\\b|\\bMRR\\b|\\bnDCG\\b"
+    },
+    {
+      "id": "ragas",
+      "label": "Ragas / DeepEval",
+      "pattern": "\\bRagas\\b|\\bDeepEval\\b"
+    },
+    {
+      "id": "regression-suite",
+      "label": "Regression suites",
+      "pattern": "\\bregression (?:suites?|tests?|testing)\\b"
+    },
+    {
+      "id": "ab-testing",
+      "label": "A/B testing",
+      "pattern": "\\bA/B\\b"
+    },
+    {
+      "id": "user-feedback",
+      "label": "User feedback",
+      "pattern": "\\buser feedback\\b"
+    },
+    {
+      "id": "tracing",
+      "label": "Tracing",
+      "pattern": "\\btracing\\b|\\btraces?\\b"
+    },
+    {
+      "id": "opentelemetry",
+      "label": "OpenTelemetry",
+      "pattern": "\\bOpenTelemetry\\b"
+    },
+    {
+      "id": "observability",
+      "label": "Observability",
+      "pattern": "\\bobservability\\b"
+    },
+    {
+      "id": "red-teaming",
+      "label": "Red teaming",
+      "pattern": "\\bred[- ]team\\w*"
+    },
+    {
+      "id": "prompt-injection",
+      "label": "Prompt injection",
+      "pattern": "\\b(?:prompt|indirect) injection\\b"
+    },
+    {
+      "id": "guardrails",
+      "label": "Guardrails",
+      "pattern": "\\bguardrails?\\b"
+    },
+    {
+      "id": "pii",
+      "label": "PII",
+      "pattern": "\\bPII\\b"
+    },
+    {
+      "id": "least-privilege",
+      "label": "Least privilege",
+      "pattern": "\\bleast[- ]privilege\\b"
+    },
+    {
+      "id": "sandboxing",
+      "label": "Sandboxing",
+      "pattern": "\\bsandbox\\w*"
+    },
+    {
+      "id": "owasp",
+      "label": "OWASP",
+      "pattern": "\\bOWASP\\b"
+    },
+    {
+      "id": "secrets",
+      "label": "Secrets management",
+      "pattern": "\\bsecrets? (?:management|manager|vault)\\b|\\bVault\\b"
+    },
+    {
+      "id": "access-control",
+      "label": "Access control / RBAC",
+      "pattern": "\\bRBAC\\b|\\baccess control\\b|\\bauthori[sz]ation\\b"
+    },
+    {
+      "id": "audit-logs",
+      "label": "Audit logs",
+      "pattern": "\\baudit (?:logs?|trails?)\\b"
+    },
+    {
+      "id": "rate-limits",
+      "label": "Rate limits",
+      "pattern": "\\brate[- ]limit\\w*"
+    },
+    {
+      "id": "model-routing",
+      "label": "Model routing",
+      "pattern": "\\bmodel rout(?:ing|ers?)\\b"
+    },
+    {
+      "id": "fallbacks",
+      "label": "Fallbacks",
+      "pattern": "\\bfallbacks?\\b|\\bfailover\\b"
+    },
+    {
+      "id": "ttft",
+      "label": "Time to first token",
+      "pattern": "\\bTTFT\\b|\\btime to first token\\b"
+    },
+    {
+      "id": "throughput",
+      "label": "Throughput",
+      "pattern": "\\bthroughput\\b"
+    },
+    {
+      "id": "llm-gateway",
+      "label": "LLM gateway",
+      "pattern": "\\b(?:LLM|AI) gateways?\\b"
+    },
+    {
+      "id": "batching",
+      "label": "Batching",
+      "pattern": "\\bbatch(?:ing|es|ed)?\\b"
+    },
+    {
+      "id": "async",
+      "label": "Async pipelines",
+      "pattern": "\\basync\\w*\\b"
+    },
+    {
+      "id": "queues",
+      "label": "Queues & workers",
+      "pattern": "\\bqueues?\\b"
+    },
+    {
+      "id": "idempotency",
+      "label": "Idempotency",
+      "pattern": "\\bidempoten\\w*"
+    },
+    {
+      "id": "multi-tenancy",
+      "label": "Multi-tenancy",
+      "pattern": "\\bmulti-?tenan\\w*"
+    },
+    {
+      "id": "token-budget",
+      "label": "Token budgets & cost",
+      "pattern": "\\btoken budgets?\\b|\\bcost per request\\b"
+    },
+    {
+      "id": "vllm",
+      "label": "vLLM",
+      "pattern": "\\bvLLM\\b"
+    },
+    {
+      "id": "paged-attention",
+      "label": "PagedAttention",
+      "pattern": "\\bPagedAttention\\b"
+    },
+    {
+      "id": "continuous-batching",
+      "label": "Continuous batching",
+      "pattern": "\\bcontinuous batching\\b"
+    },
+    {
+      "id": "speculative-decoding",
+      "label": "Speculative decoding",
+      "pattern": "\\bspeculative decoding\\b"
+    },
+    {
+      "id": "gpu",
+      "label": "GPU / VRAM",
+      "pattern": "\\bGPUs?\\b|\\bVRAM\\b"
+    },
+    {
+      "id": "gguf-local",
+      "label": "GGUF / local models",
+      "pattern": "\\bGGUF\\b|\\bOllama\\b|\\bllama\\.cpp\\b"
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "pattern": "\\bDocker\\b|\\bcontainers?\\b"
+    },
+    {
+      "id": "kubernetes",
+      "label": "Kubernetes",
+      "pattern": "\\bKubernetes\\b|\\bK8s\\b"
+    },
+    {
+      "id": "autoscaling",
+      "label": "Autoscaling",
+      "pattern": "\\bautoscal\\w*"
+    },
+    {
+      "id": "cold-start",
+      "label": "Cold starts",
+      "pattern": "\\bcold starts?\\b"
+    },
+    {
+      "id": "versioning",
+      "label": "Model / prompt versioning",
+      "pattern": "\\b(?:model|prompt) versioning\\b|\\bmodel registry\\b"
+    },
+    {
+      "id": "canary",
+      "label": "Canary releases",
+      "pattern": "\\bcanary\\b"
+    },
+    {
+      "id": "shadow-traffic",
+      "label": "Shadow traffic",
+      "pattern": "\\bshadow (?:traffic|deployments?|mode|testing)\\b"
+    },
+    {
+      "id": "drift",
+      "label": "Drift monitoring",
+      "pattern": "\\bdrift\\w*"
+    },
+    {
+      "id": "slo",
+      "label": "SLOs",
+      "pattern": "\\bSLOs?\\b|\\bSLAs?\\b"
+    },
+    {
+      "id": "multi-region",
+      "label": "Multi-region",
+      "pattern": "\\bmulti-region\\b"
+    },
+    {
+      "id": "data-poisoning",
+      "label": "Data poisoning",
+      "pattern": "\\bpoison\\w*"
+    },
+    {
+      "id": "moderation",
+      "label": "Content moderation",
+      "pattern": "\\bmoderation\\b"
+    }
+  ]
+}

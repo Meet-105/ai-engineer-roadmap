@@ -1,0 +1,2 @@
+# Tooling for fetching content and verifying the site (install into .venv only).
+playwright==1.60.0
