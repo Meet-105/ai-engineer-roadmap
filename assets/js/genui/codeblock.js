@@ -23,7 +23,9 @@ function ensureHighlighter() {
 const LABELS = { text: 'text', python: 'Python', bash: 'Bash', json: 'JSON', sql: 'SQL', yaml: 'YAML', http: 'HTTP', dockerfile: 'Dockerfile' };
 
 export function CodeBlock({ language, content }) {
-  const [markup, setMarkup] = useState(null);
+  // highlighted markup, remembered with the content it belongs to: the reading views swap content
+  const [highlighted, setHighlighted] = useState(null);
+  const markup = highlighted && highlighted.content === content ? highlighted.html : null;
   const preRef = useRef(null);
   const lang = (language || 'text').toLowerCase();
 
@@ -38,7 +40,7 @@ export function CodeBlock({ language, content }) {
     ensureHighlighter()
       .then((hljs) => {
         if (!alive || !hljs.getLanguage(lang)) return;
-        setMarkup(hljs.highlight(content, { language: lang, ignoreIllegals: true }).value);
+        setHighlighted({ content, html: hljs.highlight(content, { language: lang, ignoreIllegals: true }).value });
       })
       .catch(() => {});
     return () => {

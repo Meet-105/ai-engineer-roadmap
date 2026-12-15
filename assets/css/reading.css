@@ -14,6 +14,10 @@
 .ed-stub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 9px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--muted); font-size: 14px; scroll-margin-top: calc(var(--header-h) + 24px); }
 .ed-stub.is-open { border-style: solid; background: var(--surface-2); }
 .g-root > .ed-stub { margin-top: 28px; }
+.ed-row-stub > td[colspan] { color: var(--muted); font-style: italic; }
+.ed-row-stub__inner { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.ed-row-stub__inner .ed-link-btn { font-style: normal; }
+.ed-row-stub.is-open .ed-row-stub__inner { display: flex; margin-top: 4px; color: var(--muted); font-size: .92em; }
 
 /* ---------- collapsed web images ---------- */
 .ed-images { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); font-size: 13.5px; }
@@ -55,6 +59,21 @@
 .gl__tag { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .gl__def { font-style: italic; }
 .gl__link { font-size: 13px; font-weight: 600; color: var(--accent); }
+/* words of the made-up examples: dashed, and defined by this site rather than quoted */
+.gl__term--example { text-decoration-style: dashed; text-decoration-color: color-mix(in srgb, var(--accent-2) 75%, transparent); }
+.gl__card--example .gl__def { font-style: normal; }
+.gl__card--example .gl__tag { color: var(--accent-2); }
+
+/* ---------- adapted examples: the note at the top of a guide (pages/topic.js) ---------- */
+.examples-note { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 22px; padding: 12px 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent-2) 35%, var(--border)); background: color-mix(in srgb, var(--accent-2) 7%, var(--surface)); font-size: 14.5px; line-height: 1.55; color: var(--text-2); }
+.examples-note > .icon { color: var(--accent-2); margin-top: 3px; flex-shrink: 0; }
+.examples-note p { margin: 0; }
+.examples-note p + p { margin-top: 4px; }
+.examples-note__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.examples-note__head strong { color: var(--text); }
+.examples-note__head .ed-link-btn { margin-left: 0; color: var(--text); }
+.examples-note.is-original { border-style: dashed; border-color: var(--border-strong); background: none; }
+.examples-note.is-original > .icon { color: var(--muted); }
 /* lists quoted inside glossary definitions (lib/definition.js) */
 ul.def-list { margin: 4px 0; padding-left: 20px; }
 span.def-list { display: block; margin: 2px 0; }
@@ -164,6 +183,10 @@ span.def-list > span { display: list-item; list-style: disc; margin-left: 18px; 
 .gloss-item__meta a { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; text-decoration: none; }
 .gloss-item__meta a:hover { text-decoration: underline; }
 .gloss-item__note { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.gloss-group__note { margin: -4px 0 12px; max-width: 72ch; font-size: 14px; color: var(--text-2); }
+.gloss-item__tag { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--accent-2); white-space: nowrap; }
+.gloss-item--example .gloss-item__def { border-left-style: dashed; border-left-color: color-mix(in srgb, var(--accent-2) 55%, var(--border)); }
+.gloss-item--example .gloss-item__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 
 /* ---------- home: progress, start-here and capstone rows ---------- */
 .topic-card { position: relative; }

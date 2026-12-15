@@ -113,7 +113,7 @@ function ImageFrame({ image, aspect, fit, style, compact }) {
 export function AsyncImage({ aspectRatio, width, maxWidth, fit, query, __resolutionId }) {
   const state = useResult(__resolutionId);
   const scope = useContext(ImageScopeContext);
-  if (scope.hidden && !scope.keep?.has(__resolutionId)) return null;
+  if (scope.drop?.has(__resolutionId) || (scope.hidden && !scope.keep?.has(__resolutionId))) return null;
   const image = state?.images?.[0];
   if (!image) {
     return html`<div class="g-image g-image--missing"><${Icon} name="image" size=${18} /> ${query}</div>`;
@@ -131,7 +131,7 @@ export function AsyncImage({ aspectRatio, width, maxWidth, fit, query, __resolut
 export function AsyncImageGroup({ aspectRatio, __resolutionId }) {
   const state = useResult(__resolutionId);
   const scope = useContext(ImageScopeContext);
-  if (scope.hidden && !scope.keep?.has(__resolutionId)) return null;
+  if (scope.drop?.has(__resolutionId) || (scope.hidden && !scope.keep?.has(__resolutionId))) return null;
   const images = state?.images || [];
   if (!images.length) return null;
   return html`<div class="g-image-group" role="list">

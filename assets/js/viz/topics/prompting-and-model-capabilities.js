@@ -56,14 +56,14 @@ function ScrollBox({ as = 'div', label, follow, class: cls, style, children }) {
 
 const FLOW_NODES = [
   { id: 'cache', x: 315, y: 62, w: 210, h: 64, label: 'Prompt cache', sub: 'stable prefix reused', icon: 'database', tone: 'warn', shape: 'cylinder' },
-  { id: 'user', x: 95, y: 200, w: 170, label: 'Engineer', sub: 'asks a question', icon: 'user', tone: 'muted' },
+  { id: 'user', x: 95, y: 200, w: 170, label: 'Customer', sub: 'asks a question', icon: 'user', tone: 'muted' },
   { id: 'prompt', x: 315, y: 200, w: 210, label: 'Prompt assembly', sub: 'system, examples, tools', icon: 'file-text', tone: 'accent' },
   { id: 'llm', x: 550, y: 200, w: 190, label: 'LLM', sub: 'picks tool or answer', icon: 'brain', tone: 'violet' },
   { id: 'opt', x: 790, y: 200, w: 200, label: 'Adapt & compress', sub: 'LoRA · INT4 · distill', icon: 'sliders-horizontal', tone: 'orange', ghost: true },
   { id: 'ui', x: 95, y: 338, w: 170, label: 'Chat UI', sub: 'streams via SSE', icon: 'message-square', tone: 'muted' },
   { id: 'out', x: 315, y: 338, w: 210, label: 'Structured JSON', sub: 'schema-validated', icon: 'code', tone: 'pink' },
   { id: 'app', x: 550, y: 338, w: 190, label: 'Your backend', sub: 'validates & executes', icon: 'server', tone: 'info' },
-  { id: 'apis', x: 790, y: 338, w: 200, h: 64, label: 'Internal APIs', sub: 'vulns · incidents', icon: 'database', tone: 'ok', shape: 'cylinder' },
+  { id: 'apis', x: 790, y: 338, w: 200, h: 64, label: 'Internal APIs', sub: 'orders · tickets', icon: 'database', tone: 'ok', shape: 'cylinder' },
 ];
 const FLOW_EDGES = [
   { from: 'user', to: 'prompt' },
@@ -77,20 +77,20 @@ const FLOW_EDGES = [
   { from: 'out', to: 'ui' },
 ];
 const FLOW_STEPS = [
-  { title: 'A question arrives', nodes: ['user'], edges: [], body: 'The engineer types: “Find all critical vulnerabilities affecting my production servers. Also, create an incident for the most severe vulnerability.”' },
-  { title: 'System prompt + few-shot examples', nodes: ['user', 'prompt'], edges: ['user>prompt'], body: 'The app wraps the question with a system prompt (role, security rules, response behaviour), a few examples of classification and incident creation, and the tool definitions.' },
+  { title: 'A question arrives', nodes: ['user'], edges: [], body: 'The customer types: “Find all my orders delayed by more than 7 days. Also, open a support ticket for the one delayed the longest.”' },
+  { title: 'System prompt + few-shot examples', nodes: ['user', 'prompt'], edges: ['user>prompt'], body: 'The app wraps the question with a system prompt (role, security rules, response behaviour), a few examples of ticket prioritization and ticket creation, and the tool definitions.' },
   { title: 'Prompt caching', nodes: ['prompt', 'cache'], edges: ['prompt>cache'], body: 'Instructions and tool schemas sit at the start of every request, so the provider can reuse the cached prefix. Only the new question has to be processed from scratch.' },
-  { title: 'The model asks for a tool', nodes: ['prompt', 'llm', 'app'], edges: ['prompt>llm', 'llm>app'], body: 'The LLM cannot reach your systems. It returns a tool call such as get_vulnerability_details(severity="Critical", environment="production") — a request, not an action.' },
-  { title: 'Your backend executes it', nodes: ['app', 'apis'], edges: ['app>apis'], body: 'The backend validates the arguments, enforces the engineer’s permissions, calls the internal API and handles failures or timeouts.' },
-  { title: 'Results go back to the model', nodes: ['app', 'llm'], edges: ['app>llm'], body: 'The tool output is returned with its call ID. The model now requests create_incident(…) — a sensitive action, so the app asks the engineer to confirm before running it.' },
-  { title: 'Structured output', nodes: ['llm', 'app', 'out'], edges: ['llm>app', 'app>out'], body: 'The findings come back as JSON that matches a predefined schema, and the backend validates it before using it. Schema-valid still does not mean factually correct.' },
+  { title: 'The model asks for a tool', nodes: ['prompt', 'llm', 'app'], edges: ['prompt>llm', 'llm>app'], body: 'The LLM cannot reach your systems. It returns a tool call such as get_orders(status="delayed", min_days=7) — a request, not an action.' },
+  { title: 'Your backend executes it', nodes: ['app', 'apis'], edges: ['app>apis'], body: 'The backend validates the arguments, enforces the customer’s permissions, calls the internal API and handles failures or timeouts.' },
+  { title: 'Results go back to the model', nodes: ['app', 'llm'], edges: ['app>llm'], body: 'The tool output is returned with its call ID. The model now requests create_support_ticket(…) — a sensitive action, so the app asks the customer to confirm before running it.' },
+  { title: 'Structured output', nodes: ['llm', 'app', 'out'], edges: ['llm>app', 'app>out'], body: 'The order details come back as JSON that matches a predefined schema, and the backend validates it before using it. Schema-valid still does not mean factually correct.' },
   { title: 'Streaming', nodes: ['out', 'ui'], edges: ['out>ui'], body: 'The reply is streamed with Server-Sent Events, so text appears after the time to first token instead of after the whole answer has been generated.' },
   { title: 'Hallucination guards', nodes: ['apis', 'app', 'out'], edges: [], body: 'Facts come from trusted API results rather than the model’s memory, outputs are validated, and high-impact actions get human review.' },
   { title: 'Adapt & compress the model (optional)', nodes: ['opt', 'llm'], edges: ['opt>llm'], body: 'If prompting is not enough, a LoRA adapter can specialise an open model, quantization shrinks it for local inference, and distillation trains a smaller student for high-volume routine tasks.' },
 ];
 
 function AssistantFlowScene() {
-  return html`<${FlowStepper} nodes=${FLOW_NODES} edges=${FLOW_EDGES} steps=${FLOW_STEPS} width=${900} height=${390} minWidth=${640} label="AI vulnerability assistant architecture" />`;
+  return html`<${FlowStepper} nodes=${FLOW_NODES} edges=${FLOW_EDGES} steps=${FLOW_STEPS} width=${900} height=${390} minWidth=${640} label="AI customer-support assistant architecture" />`;
 }
 
 /* ------------------------------------------------ 2. system prompt + few-shot */
@@ -250,35 +250,37 @@ const SCHEMA_EXAMPLES = {
       return e;
     },
   },
-  cve: {
-    source: 'CVE-2026-12345 affects a server. The vulnerability has a critical severity.',
+  ticket: {
+    source: 'Order A-10293 arrived damaged. The customer is asking for a refund.',
     schema: {
       type: 'object',
       properties: {
-        cve: { type: 'string', pattern: '^CVE-\\d{4}-\\d{4,}$' },
-        severity: { type: 'string', enum: ['Critical', 'High', 'Medium', 'Low'] },
-        asset_type: { type: 'string' },
+        order_id: { type: 'string', pattern: '^A-\\d{5}$' },
+        issue: { type: 'string', enum: ['damaged_item', 'late_delivery', 'wrong_item', 'missing_item'] },
+        requested_action: { type: 'string', enum: ['refund', 'replacement', 'store_credit'] },
         requires_attention: { type: 'boolean' },
       },
-      required: ['cve', 'severity', 'asset_type', 'requires_attention'],
+      required: ['order_id', 'issue', 'requested_action', 'requires_attention'],
       additionalProperties: false,
     },
     presets: {
-      text: 'CVE-2026-12345 is a critical issue on a\nserver and needs attention.',
-      json: '{\n  "id": "CVE-2026-12345",\n  "severity": "critical",\n  "asset": "server",\n  "requires_attention": "yes"\n}',
-      schema: '{\n  "cve": "CVE-2026-12345",\n  "severity": "Critical",\n  "asset_type": "Server",\n  "requires_attention": true\n}',
+      text: 'Order A-10293 arrived damaged and the\ncustomer wants a refund. Needs attention.',
+      json: '{\n  "id": "A-10293",\n  "issue": "damaged",\n  "action": "refund",\n  "requires_attention": "yes"\n}',
+      schema: '{\n  "order_id": "A-10293",\n  "issue": "damaged_item",\n  "requested_action": "refund",\n  "requires_attention": true\n}',
     },
     tries: [
-      { label: 'Valid schema, wrong fact', value: '{\n  "cve": "CVE-2026-12345",\n  "severity": "Low",\n  "asset_type": "Server",\n  "requires_attention": false\n}' },
-      { label: 'Break a business rule', value: '{\n  "cve": "CVE-2026-12345",\n  "severity": "Critical",\n  "asset_type": "Server",\n  "requires_attention": false\n}' },
+      { label: 'Valid schema, wrong fact', value: '{\n  "order_id": "A-10293",\n  "issue": "late_delivery",\n  "requested_action": "refund",\n  "requires_attention": true\n}' },
+      { label: 'Break a business rule', value: '{\n  "order_id": "A-10293",\n  "issue": "damaged_item",\n  "requested_action": "refund",\n  "requires_attention": false\n}' },
     ],
-    rules: (v) => (['Critical', 'High'].includes(v.severity) && !v.requires_attention ? ['Critical/High findings must set requires_attention = true'] : []),
+    rules: (v) => (v.requested_action === 'refund' && !v.requires_attention ? ['refund requests must set requires_attention = true'] : []),
     facts: (v, src) => {
       const s = src.toLowerCase();
+      // enum values are codes, so check the words the source would use for each
+      const said = { damaged_item: 'damaged', late_delivery: 'late', wrong_item: 'wrong item', missing_item: 'missing', refund: 'refund', replacement: 'replacement', store_credit: 'store credit' };
       const e = [];
-      if (!s.includes(v.cve.toLowerCase())) e.push(`${v.cve} is not in the source`);
-      if (!s.includes(v.severity.toLowerCase())) e.push(`the source does not call it “${v.severity}”`);
-      if (!s.includes(v.asset_type.toLowerCase())) e.push(`asset “${v.asset_type}” is not in the source`);
+      if (!s.includes(v.order_id.toLowerCase())) e.push(`${v.order_id} is not in the source`);
+      if (!s.includes(said[v.issue])) e.push(`the source does not describe a ${v.issue.replace('_', ' ')}`);
+      if (!s.includes(said[v.requested_action])) e.push(`the customer did not ask for “${v.requested_action}”`);
       return e;
     },
   },
@@ -327,7 +329,7 @@ function SchemaPanel() {
   return html`<div class="v-stack">
     <div class="v-row" style=${{ gap: '10px 16px' }}>
       <${Segmented} label="Example" size="sm" value=${ex} onChange=${(v) => pick(v, mode)}
-        options=${[{ value: 'resume', label: 'Resume parser' }, { value: 'cve', label: 'CVE analyzer' }]} />
+        options=${[{ value: 'resume', label: 'Resume parser' }, { value: 'ticket', label: 'Ticket analyzer' }]} />
       <${Segmented} label="Output mode" size="sm" value=${mode} onChange=${(v) => pick(ex, v)}
         options=${[{ value: 'text', label: 'Free text' }, { value: 'json', label: 'JSON mode' }, { value: 'schema', label: 'Structured Outputs' }]} />
     </div>
@@ -1072,7 +1074,7 @@ function CustomizeScene() {
 }
 
 export default [
-  { id: 'assistant-flow', title: 'Follow one request through an AI assistant', icon: 'route', summary: 'Step through the guide’s vulnerability assistant to see where each technique sits — from system prompt to tool calls, streaming and model optimisation.', guide: ['13. Real-world example', '1. First, understand the bigger picture'], Component: AssistantFlowScene },
+  { id: 'assistant-flow', title: 'Follow one request through an AI assistant', icon: 'route', summary: 'Step through the guide’s customer-support assistant to see where each technique sits — from system prompt to tool calls, streaming and model optimisation.', guide: ['13. Real-world example', '1. First, understand the bigger picture'], Component: AssistantFlowScene },
   { id: 'prompt-steering', title: 'Steer the output with a system prompt and examples', icon: 'message-square', summary: 'Toggle a system prompt and add examples, then watch how a feedback classifier’s outputs and prompt size change.', guide: ['2. System Prompts', '3. Few-Shot Prompting'], Component: PromptScene },
   { id: 'data-or-action', title: 'Return data or request an action', icon: 'wrench', summary: 'Validate model output against a JSON Schema, then step through a tool-calling round trip where your app — not the model — does the work.', guide: ['4. Structured Outputs', '5. Function Calling'], Component: DataOrActionScene },
   { id: 'stream-cache', title: 'Streaming and prompt caching cut the wait', icon: 'zap', summary: 'Send a request with and without streaming and prompt caching to see when the first text appears and how much of the prompt is recomputed.', guide: ['6. Streaming', '7. Prompt Caching', '14. Quick comparison cheat sheet'], Component: StreamCacheScene },

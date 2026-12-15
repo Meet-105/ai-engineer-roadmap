@@ -3,7 +3,7 @@ import { Icon } from '../lib/icons.js';
 import { cx } from '../lib/util.js';
 import { loadGlossary, loadSearchIndex } from '../lib/data.js';
 import { onOpenSearch, useApp } from '../lib/app-context.js';
-import { topicHref } from '../lib/router.js';
+import { href, topicHref } from '../lib/router.js';
 
 const tokenize = (q) => q.toLowerCase().split(/[^a-z0-9@+#.-]+/).filter((t) => t.length > 1);
 
@@ -113,7 +113,11 @@ export function SearchModal() {
   if (!open) return null;
 
   const items = [
-    ...glossaryHits(glossary, query).map((g) => ({ key: `g-${g.id}`, href: topicHref(g.slug, 'guide', g.section), kind: 'term', term: g, topic: app.bySlug[g.slug] })),
+    ...glossaryHits(glossary, query).map((g) =>
+      g.kind === 'example'
+        ? { key: `g-${g.id}`, href: href('glossary', g.id), kind: 'example', term: g }
+        : { key: `g-${g.id}`, href: topicHref(g.slug, 'guide', g.section), kind: 'term', term: g, topic: app.bySlug[g.slug] },
+    ),
     ...topicHits.slice(0, query ? 4 : 19).map((t) => ({ key: `t-${t.slug}`, href: topicHref(t.slug), kind: 'topic', topic: t })),
     ...hits.map((h) => ({ key: `s-${h.topic.slug}-${h.section.id}`, href: topicHref(h.topic.slug, 'guide', h.section.id || undefined), kind: 'section', ...h })),
   ];
@@ -156,6 +160,10 @@ export function SearchModal() {
                 ? html`<div class="search__hit-top"><${Icon} name="book-open" size=${13} /> Definition · Topic ${item.topic.order}, ${item.term.heading}</div>
                     <div class="search__hit-title">${highlight(item.term.term, tokens)}</div>
                     <div class="search__hit-snippet">“${item.term.definition}${item.term.truncated ? ' …' : ''}”</div>`
+                : item.kind === 'example'
+                ? html`<div class="search__hit-top"><${Icon} name="book-open" size=${13} /> Example term · defined by this site</div>
+                    <div class="search__hit-title">${highlight(item.term.term, tokens)}</div>
+                    <div class="search__hit-snippet">${item.term.definition}</div>`
                 : item.kind === 'topic'
                 ? html`<div class="search__hit-top"><span class="phase-dot" style=${{ '--phase': app.phaseById[item.topic.phase].color }}></span>Topic ${item.topic.order}</div>
                     <div class="search__hit-title">${highlight(item.topic.title, tokenize(query))}</div>

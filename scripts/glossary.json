@@ -1,5 +1,5 @@
 {
-  "_about": "Glossary shown on #/glossary and as hover definitions in the guides. Each definition is quoted verbatim, as whole sentences, from the guide that teaches the term; 'home' is the section the site links to. By default the build quotes the first definition-like paragraph of the home section. 'definition' starts the quote at the paragraph that begins with the given text, 'pick' skips candidates, and 'join' quotes that many consecutive paragraphs: a lead-in ending in ':' runs on into the next one, or with 'withList' brings the list it introduces. 'from' + 'row' quotes the cell after the given label in a table of another section of the same guide, e.g. its own summary table. The build fails rather than end a quote on a lead-in or cut a list apart. 'mark': false keeps a term out of the in-text hover marks. Patterns are shared by Python and JavaScript, so stick to the common regex subset.",
+  "_about": "Glossary shown on #/glossary and as hover definitions in the guides. Each definition is quoted verbatim, as whole sentences, from the guide that teaches the term; 'home' is the section the site links to. By default the build quotes the first definition-like paragraph of the home section. 'definition' starts the quote at the paragraph that begins with the given text, 'pick' skips candidates, and 'join' quotes that many consecutive paragraphs: a lead-in ending in ':' runs on into the next one, or with 'withList' brings the list it introduces. 'from' + 'row' quotes the cell after the given label in a table of another section of the same guide, e.g. its own summary table. The build fails rather than end a quote on a lead-in or cut a list apart. 'mark': false keeps a term out of the in-text hover marks. Patterns are shared by Python and JavaScript, so stick to the common regex subset. 'exampleTerms' are different: everyday words from the made-up examples of the adapted guides (see scripts/editorial.json 'adapted'), defined by this site and labelled as such. They are marked only in the clean view of the guides listed under 'guides', where the build checks that the adapted text uses them.",
   "terms": [
     {
       "id": "token",
@@ -950,6 +950,58 @@
       "pattern": "\\bmulti-region\\b",
       "flags": "i",
       "home": "production-deployment#what-is-multi-region-deployment"
+    }
+  ],
+  "exampleTerms": [
+    {
+      "id": "api-key",
+      "term": "API key",
+      "pattern": "\\bAPI keys?\\b",
+      "flags": "i",
+      "guides": [
+        "embeddings-vector-databases-semantic-search"
+      ],
+      "definition": "A secret code that identifies your app when it calls a web service. SkyCast, the made-up weather service in the examples, expects it in an HTTP header named X-API-Key."
+    },
+    {
+      "id": "bluetooth-pairing",
+      "term": "Bluetooth pairing",
+      "pattern": "\\bBluetooth pairing\\b|\\bpairing\\b",
+      "flags": "i",
+      "guides": [
+        "advanced-rag-concepts"
+      ],
+      "definition": "Connecting two Bluetooth devices, such as earbuds and a phone, for the first time, so that they recognise each other and reconnect automatically later."
+    },
+    {
+      "id": "firmware",
+      "term": "Firmware",
+      "pattern": "\\bfirmware\\b",
+      "flags": "i",
+      "guides": [
+        "advanced-rag-concepts"
+      ],
+      "definition": "The software built into a device such as earbuds or a speaker. A firmware update replaces it with a newer version."
+    },
+    {
+      "id": "roaming",
+      "term": "Roaming",
+      "pattern": "\\broaming\\b",
+      "flags": "i",
+      "guides": [
+        "rag-optimization"
+      ],
+      "definition": "Using your mobile phone plan in another country through a partner network. Some plans include certain countries at no extra cost."
+    },
+    {
+      "id": "pull-request",
+      "term": "Pull request",
+      "pattern": "\\bpull requests?\\b",
+      "flags": "i",
+      "guides": [
+        "mcp-and-agent-communication"
+      ],
+      "definition": "A proposed change to code on GitHub that teammates review before it is merged into the project."
     }
   ]
 }

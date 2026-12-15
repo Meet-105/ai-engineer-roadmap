@@ -92,7 +92,7 @@ export function HomePage() {
           </div>
           <p class="source-note">
             <${Icon} name="info" size=${15} />
-            <span>Each study guide is a shared ChatGPT conversation. Its text is never rewritten: a clean reading view tucks away personal notes and chat leftovers, and “Show original” brings everything back.</span>
+            <span>Each study guide is a shared ChatGPT conversation. A clean reading view tucks away personal notes and chat leftovers, and in ten guides it swaps enterprise-security examples for everyday ones; “Show original” brings back everything exactly as shared.</span>
           </p>
         </div>
         <div class="hero__stats">

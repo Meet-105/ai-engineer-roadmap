@@ -9,7 +9,10 @@ import { EditorialRoot } from './editorial.js';
  * Runs the GenUI program ChatGPT stored with each shared answer (model_dil_v2).
  * The program is a compiled render function: it calls DIL.render() with a component
  * that builds the answer from text constants via __dil.jsx(). We supply the runtime
- * (DIL/__dil/GenUI) and component implementations; the text itself is never altered.
+ * (DIL/__dil/GenUI) and component implementations. In the clean view of a guide with
+ * adapted examples (scripts/editorial.json "adapted"), the reviewed replacements are
+ * swapped in for whole text constants, code blocks and string literals; "Show original"
+ * renders the program's own text.
  *
  * Programs are validated at build time (scripts/build_content.py). As defence in depth
  * they run in strict mode with browser globals shadowed by undefined parameters.
@@ -27,27 +30,38 @@ function jsx(type, props, ...children) {
   return h(resolved, props, ...children);
 }
 
-function evaluateProgram(program, appData, followupRef) {
+function evaluateProgram(code, constantsRef, appData, followupRef) {
   let root = null;
   const DIL = {
     render: (vnode) => {
       root = vnode;
     },
-    useConstants: () => program.constants,
+    // read on every render of the root, so switching views swaps the text in place
+    useConstants: () => constantsRef.current,
     useAppData: (selector) => selector(appData),
     useState: (initial) => useState(initial),
   };
   const GenUI = { issueNewTurn: (prompt) => followupRef.current?.(prompt) };
   // eslint-disable-next-line no-new-func
-  const run = new Function('DIL', '__dil', 'GenUI', ...Object.keys(COMPONENTS), ...SHADOWED, `"use strict";\n${program.code}`);
+  const run = new Function('DIL', '__dil', 'GenUI', ...Object.keys(COMPONENTS), ...SHADOWED, `"use strict";\n${code}`);
   run(DIL, { jsx, Fragment }, GenUI, ...Object.values(COMPONENTS));
   return root;
 }
 
+function tryEvaluate(code, constantsRef, appData, followupRef) {
+  try {
+    return { root: evaluateProgram(code, constantsRef, appData, followupRef) };
+  } catch (error) {
+    console.error('GenUI program failed', error);
+    return { error };
+  }
+}
+
 /**
  * Give every rendered heading the id the build gave it (content/index.json outline, matched in
- * order by text) so deep links survive hidden sections, and keep the document outline valid
- * for assistive tech: skipped heading levels are reported via aria-level (visual size untouched).
+ * order by text, as adapted or as shared) so deep links survive hidden sections and both views,
+ * and keep the document outline valid for assistive tech: skipped heading levels are reported via
+ * aria-level (visual size untouched).
  */
 function assignHeadingIds(container, outline) {
   const entries = outline || [];
@@ -55,10 +69,11 @@ function assignHeadingIds(container, outline) {
   const seen = new Map();
   let cursor = 0;
   let previous = 1;
+  const same = (o, text) => o.text === text || o.original === text;
   container.querySelectorAll('.g-title').forEach((el) => {
     const text = el.textContent;
-    let j = entries.findIndex((o, i) => i >= cursor && o.text === text && !used.has(i));
-    if (j < 0) j = entries.findIndex((o, i) => o.text === text && !used.has(i));
+    let j = entries.findIndex((o, i) => i >= cursor && same(o, text) && !used.has(i));
+    if (j < 0) j = entries.findIndex((o, i) => same(o, text) && !used.has(i));
     if (j >= 0) {
       used.add(j);
       cursor = j + 1;
@@ -110,17 +125,33 @@ export function GenUIAnswer({ answer, editorial, outline, onFollowup, onReady })
   const followupRef = useRef(onFollowup);
   followupRef.current = onFollowup;
   const containerRef = useRef(null);
+  const constantsRef = useRef(answer.program.constants);
 
-  const evaluated = useMemo(() => {
-    try {
-      return { root: evaluateProgram(answer.program, answer.appData, followupRef) };
-    } catch (error) {
-      console.error('GenUI program failed', error);
-      return { error };
-    }
-  }, [answer]);
+  // The clean view of an adapted guide shows the reviewed replacements; "Show original" the shared text.
+  const adapted = editorial?.adapted || null;
+  const clean = !!adapted && editorial.mode === 'clean';
+  const views = useMemo(() => {
+    const shared = { constants: answer.program.constants, widgets: answer.widgets || {} };
+    if (!adapted) return { shared, adapted: shared, code: null };
+    const widgets = { ...shared.widgets };
+    Object.entries(adapted.widgets || {}).forEach(([id, content]) => {
+      widgets[id] = { ...widgets[id], content };
+    });
+    const code = (adapted.literals || []).reduce((src, [from, to]) => src.split(from).join(to), answer.program.code);
+    return { shared, adapted: { constants: { ...shared.constants, ...adapted.constants }, widgets }, code: code !== answer.program.code ? code : null };
+  }, [answer, adapted]);
+  const view = clean ? views.adapted : views.shared;
+  constantsRef.current = view.constants;
 
-  const context = useMemo(() => ({ components: answer.components || {}, widgets: answer.widgets || {} }), [answer]);
+  const evaluatedShared = useMemo(() => tryEvaluate(answer.program.code, constantsRef, answer.appData, followupRef), [answer]);
+  // Only string literals differ (checked by the build), so hooks keep their order and state across views.
+  const evaluatedAdapted = useMemo(
+    () => (views.code ? tryEvaluate(views.code, constantsRef, answer.appData, followupRef) : null),
+    [answer, views],
+  );
+  const evaluated = clean && evaluatedAdapted ? evaluatedAdapted : evaluatedShared;
+
+  const context = useMemo(() => ({ components: answer.components || {}, widgets: view.widgets }), [answer, view]);
 
   // Every commit: the clean view and its toggles add and remove headings.
   useEffect(() => {

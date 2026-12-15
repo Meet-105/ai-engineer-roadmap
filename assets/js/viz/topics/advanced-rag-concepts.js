@@ -139,7 +139,7 @@ const FLOW_NODES = [
   { id: 'chunk', x: 310, y: 62, w: 180, label: 'Chunking', sub: 'parents + children', icon: 'scissors', tone: 'accent' },
   { id: 'ctx', x: 515, y: 62, w: 180, label: 'Contextualize', sub: 'LLM adds context', icon: 'sparkles', tone: 'violet' },
   { id: 'index', x: 925, y: 62, w: 180, h: 66, label: 'Indexes', sub: 'vectors + BM25 + meta', icon: 'database', tone: 'info', shape: 'cylinder' },
-  { id: 'user', x: 105, y: 205, w: 180, label: 'User question', sub: '“AccessDenied…”', icon: 'user', tone: 'muted' },
+  { id: 'user', x: 105, y: 205, w: 180, label: 'User question', sub: '“Device not found…”', icon: 'user', tone: 'muted' },
   { id: 'rewrite', x: 310, y: 205, w: 180, label: 'Query rewriting', sub: 'self-contained query', icon: 'refresh-cw', tone: 'accent' },
   { id: 'hyde', x: 515, y: 205, w: 180, label: 'HyDE (optional)', sub: 'hypothetical answer', icon: 'lightbulb', tone: 'pink', ghost: true },
   { id: 'filter', x: 720, y: 205, w: 180, label: 'Metadata filter', sub: 'scope + permissions', icon: 'filter', tone: 'warn' },
@@ -165,14 +165,14 @@ const FLOW_EDGES = [
 const FLOW_STEPS = [
   { title: 'Ingestion · Document parsing', nodes: ['parse'], edges: [], body: 'Before any question arrives, PDFs and Word or HTML pages are parsed into clean text, tables, headings and workflows. Bad extraction cannot be fixed later.' },
   { title: 'Ingestion · Chunking', nodes: ['parse', 'chunk'], edges: ['parse>chunk'], body: 'Each document is split into larger parent chunks (whole sections) and small child chunks; every child keeps its parent ID in metadata.' },
-  { title: 'Ingestion · Contextual retrieval prep', nodes: ['chunk', 'ctx'], edges: ['chunk>ctx'], body: 'An LLM writes a short description for each chunk (“This chunk is from the AWS Inspector integration guide…”) so isolated chunks keep their meaning.' },
+  { title: 'Ingestion · Contextual retrieval prep', nodes: ['chunk', 'ctx'], edges: ['chunk>ctx'], body: 'An LLM writes a short description for each chunk (“This chunk is from the Lumo Buds Pro user guide…”) so isolated chunks keep their meaning.' },
   { title: 'Ingestion · Embedding and indexing', nodes: ['ctx', 'index'], edges: ['ctx>index'], body: 'The contextualized chunks are embedded for vector search and indexed for BM25, with parent IDs and metadata stored alongside.' },
-  { title: 'Query · Query rewriting', nodes: ['user', 'rewrite'], edges: ['user>rewrite'], body: '“How do I troubleshoot AccessDenied errors during AWS Inspector authentication?” is rewritten into a specific, self-contained search query using the conversation.' },
+  { title: 'Query · Query rewriting', nodes: ['user', 'rewrite'], edges: ['user>rewrite'], body: '“How do I fix ‘Device not found’ when pairing Lumo Buds Pro?” is rewritten into a specific, self-contained search query using the conversation.' },
   { title: 'Query · HyDE (optional)', nodes: ['rewrite', 'hyde'], edges: ['rewrite>hyde'], body: 'Optionally an LLM drafts a hypothetical technical answer; its embedding helps find semantically similar real documents. The draft itself is never evidence.' },
-  { title: 'Query · Metadata filtering', nodes: ['hyde', 'filter'], edges: ['hyde>filter'], body: 'Search is restricted to AWS Inspector documentation and to the documents this user is authorized to see — derived from server-side identity.' },
-  { title: 'Query · Hybrid search', nodes: ['filter', 'hybrid', 'index'], edges: ['filter>hybrid', 'index>hybrid'], body: 'BM25 and vector search run together: exact terms such as AccessDenied and semantically related troubleshooting docs.' },
+  { title: 'Query · Metadata filtering', nodes: ['hyde', 'filter'], edges: ['hyde>filter'], body: 'Search is restricted to Lumo Buds documentation and to the documents this user is authorized to see — derived from server-side identity.' },
+  { title: 'Query · Hybrid search', nodes: ['filter', 'hybrid', 'index'], edges: ['filter>hybrid', 'index>hybrid'], body: 'BM25 and vector search run together: exact terms such as “Device not found” and semantically related troubleshooting docs.' },
   { title: 'Query · Fusion and reranking', nodes: ['hybrid', 'fuse'], edges: ['hybrid>fuse'], body: 'The two ranked lists are merged with Reciprocal Rank Fusion, duplicates removed, and an optional reranker reorders the best candidates.' },
-  { title: 'Query · Parent retrieval', nodes: ['fuse', 'parent'], edges: ['fuse>parent'], body: 'The winning child chunks are swapped for their parent sections, so the LLM sees the whole authentication section rather than one sentence.' },
+  { title: 'Query · Parent retrieval', nodes: ['fuse', 'parent'], edges: ['fuse>parent'], body: 'The winning child chunks are swapped for their parent sections, so the LLM sees the whole pairing section rather than one sentence.' },
   { title: 'Query · LLM generation', nodes: ['parent', 'llm', 'user'], edges: ['parent>llm', 'llm>user'], body: 'The LLM answers from the retrieved context with source references. Not every system needs every step — pick the ones your evaluation shows are worth it.' },
 ];
 
@@ -183,21 +183,21 @@ function PipelineScene() {
 /* ------------------------------------------------ 2. BM25 */
 
 const CORPUS = [
-  { id: 'D1', title: 'Inspector configuration & auth', text: 'AWS Inspector integration configuration and authentication' },
-  { id: 'D2', title: 'Security Hub findings', text: 'AWS Security Hub vulnerability findings' },
-  { id: 'D3', title: 'Configuring Tenable', text: 'Configuring Tenable integration in ServiceNow' },
-  { id: 'D4', title: 'AssumeRole fails with AccessDenied', text: 'STS AssumeRole validation fails with AccessDenied when the IAM role does not have sufficient permissions.' },
-  { id: 'D5', title: 'Inspector auth procedure', text: 'AWS Inspector authentication configuration and credential validation procedure.' },
-  { id: 'D6', title: 'Troubleshoot AccessDenied', text: 'How to troubleshoot AccessDenied errors while assuming an AWS IAM role.' },
-  { id: 'D7', title: 'Error code TS-999', text: 'Error code TS-999: the Tenable scan import timed out. Retry the scheduled job.' },
-  { id: 'D8', title: 'vprv1_risk_score field', text: 'The vprv1_risk_score field stores the calculated risk score of a vulnerable item.' },
+  { id: 'D1', title: 'Buds Pro pairing & setup', text: 'Lumo Buds Pro pairing and Bluetooth setup' },
+  { id: 'D2', title: 'Phone X battery', text: 'Lumo Phone X battery troubleshooting' },
+  { id: 'D3', title: 'Speaker Bluetooth setup', text: 'Speaker Bluetooth setup guide' },
+  { id: 'D4', title: 'Device not found', text: '“Device not found” appears when the earbuds are still linked to another phone.' },
+  { id: 'D5', title: 'Buds pairing procedure', text: 'Lumo Buds Bluetooth pairing procedure and connection troubleshooting.' },
+  { id: 'D6', title: 'Clear Device not found', text: 'How to clear a “Device not found” error on Lumo earbuds.' },
+  { id: 'D7', title: 'Error code E-1042', text: 'Error code E-1042: the speaker couldn’t reach the Wi-Fi network. Restart the router and try again.' },
+  { id: 'D8', title: 'anc_level setting', text: 'The anc_level setting stores the noise-cancellation strength from 0 to 10.' },
 ];
 const CORPUS_IX = makeIndex(CORPUS.map((d) => d.text));
 const BM25_PRESETS = [
-  { value: 'AWS Inspector integration configuration', label: 'Guide’s example' },
-  { value: 'What is error code TS-999?', label: 'Exact ID' },
-  { value: 'What does vprv1_risk_score represent?', label: 'Field name' },
-  { value: 'How can I resolve authentication failures in AWS Inspector?', label: 'Natural question' },
+  { value: 'Lumo Buds Bluetooth setup', label: 'Guide’s example' },
+  { value: 'What is error code E-1042?', label: 'Exact ID' },
+  { value: 'What does anc_level represent?', label: 'Field name' },
+  { value: 'How can I fix pairing failures with Lumo Buds?', label: 'Natural question' },
 ];
 
 function SaturationChart({ k1, b, len, avgdl, marks }) {
@@ -308,11 +308,11 @@ function Bm25Scene() {
 /* ------------------------------------------------ 3. hybrid search + reciprocal rank fusion */
 
 const HYBRID_QUERIES = [
-  { value: 'auth', label: 'Authentication failures', text: 'How can I resolve authentication failures in AWS Inspector?', relevant: ['D1', 'D4', 'D5', 'D6'],
+  { value: 'auth', label: 'Pairing failures', text: 'How can I fix pairing failures with Lumo Buds?', relevant: ['D1', 'D4', 'D5', 'D6'],
     vec: { D4: 0.82, D6: 0.8, D1: 0.66, D7: 0.49, D5: 0.47, D2: 0.41, D3: 0.3, D8: 0.2 } },
-  { value: 'code', label: 'Error code TS-999', text: 'What is error code TS-999?', relevant: ['D7'],
+  { value: 'code', label: 'Error code E-1042', text: 'What is error code E-1042?', relevant: ['D7'],
     vec: { D4: 0.57, D3: 0.53, D7: 0.51, D6: 0.49, D8: 0.36, D2: 0.3, D1: 0.27, D5: 0.25 } },
-  { value: 'config', label: 'Inspector configuration', text: 'AWS Inspector integration configuration', relevant: ['D1', 'D5'],
+  { value: 'config', label: 'Buds Bluetooth setup', text: 'Lumo Buds Bluetooth setup', relevant: ['D1', 'D5'],
     vec: { D1: 0.89, D5: 0.84, D3: 0.61, D2: 0.55, D6: 0.43, D4: 0.4, D7: 0.22, D8: 0.18 } },
 ];
 const TOPN = 4;
@@ -403,31 +403,31 @@ function HybridScene() {
 /* ------------------------------------------------ 4. query rewriting + HyDE */
 
 const KB = [
-  { id: 'K1', title: 'Inspector · Authentication', text: 'AWS Inspector integration authentication: the integration uses STS AssumeRole to obtain temporary credentials for an IAM role.' },
-  { id: 'K2', title: 'Inspector · Vulnerability processing', text: 'AWS Inspector vulnerability processing: findings are retrieved using the ListFindings API.' },
-  { id: 'K3', title: 'Inspector · Mapping', text: 'AWS Inspector mapping: container findings are mapped to ServiceNow VR records for running containers.' },
-  { id: 'K4', title: 'Tenable · Authentication', text: 'Tenable integration authentication: the scanner authenticates with a Tenable API token.' },
-  { id: 'K5', title: 'Security Hub · Authentication', text: 'Security Hub authentication: requires an IAM user with read-only permissions.' },
-  { id: 'K6', title: 'Troubleshooting AccessDenied', text: 'AccessDenied means the IAM role trust policy does not allow the caller to assume the role.' },
-  { id: 'K7', title: 'How AssumeRole works', text: 'AssumeRole returns temporary security credentials. The caller needs permission to assume the role and the role must trust the caller.' },
-  { id: 'K8', title: 'Release notes 2.0', text: 'Release notes 2.0: STS AssumeRole support added to the settings page.' },
-  { id: 'K9', title: 'Inspector · Overview', text: 'AWS Inspector overview: a one-page summary of authentication, vulnerability ingestion and vulnerability mapping, with links to each detailed section and the release history.' },
+  { id: 'K1', title: 'Buds Pro · Pairing', text: 'Lumo Buds Pro pairing: put the earbuds in pairing mode, then select them in your phone’s Bluetooth settings.' },
+  { id: 'K2', title: 'Buds Pro · Firmware updates', text: 'Lumo Buds Pro firmware updates: new versions are installed from the Lumo app.' },
+  { id: 'K3', title: 'Buds Pro · Noise cancellation', text: 'Lumo Buds Pro noise cancellation: the anc_level setting in the Lumo app controls its strength.' },
+  { id: 'K4', title: 'Speaker · Pairing', text: 'Lumo Speaker pairing: the speaker pairs over Wi-Fi.' },
+  { id: 'K5', title: 'Phone X · Connections', text: 'Lumo Phone X connections: Wi-Fi networks, mobile data and Bluetooth devices are listed under Settings.' },
+  { id: 'K6', title: 'Troubleshooting Device not found', text: '“Device not found” means the earbuds are still connected to another phone.' },
+  { id: 'K7', title: 'How Bluetooth pairing works', text: 'Two devices exchange a secure key the first time they connect, then reconnect by themselves when they are close to each other.' },
+  { id: 'K8', title: 'Release notes 2.0', text: 'Release notes 2.0: Bluetooth pairing support added to the settings page.' },
+  { id: 'K9', title: 'Buds Pro · Overview', text: 'Lumo Buds Pro overview: a one-page summary of pairing, firmware updates and noise cancellation, with links to each detailed section and the release history.' },
 ];
 const KB_IX = makeIndex(KB.map((d) => d.text));
-const HYDE_DOC = 'STS AssumeRole allows an AWS user or service to obtain temporary security credentials for an IAM role. The caller must have permission to assume the role, and the target role must trust the caller. The resulting temporary credentials are used to access AWS resources.';
-const HYDE_WRONG = 'STS AssumeRole is a Tenable scanner feature: the scanner authenticates with a Tenable API token before each scan.';
+const HYDE_DOC = 'Bluetooth pairing lets a phone and an accessory such as earbuds exchange a secure key the first time they connect. The earbuds must be in pairing mode and close to the phone. After pairing, the two devices reconnect automatically.';
+const HYDE_WRONG = 'Bluetooth pairing is a Lumo Speaker feature: the speaker pairs with the Lumo app over Wi-Fi before each use.';
 
 const QU = [
-  { value: 'rewrite', label: 'Conversational rewrite', original: 'What about its authentication?', after: 'How does authentication work in the AWS Inspector integration?', relevant: ['K1'],
-    history: ['User: Explain AWS Inspector integration.', 'Assistant: (explains the integration)'], cost: '1 LLM call before retrieval (some systems use rules)',
-    note: 'On its own, “its” could mean any integration. Using the conversation, the rewrite names AWS Inspector.' },
-  { value: 'expand', label: 'Query expansion', original: 'AWS authentication', after: 'AWS authentication, IAM credentials, STS AssumeRole, access key, secret key, role ARN', relevant: ['K1', 'K5', 'K6', 'K7'], metric: 'recall',
-    cost: '1 LLM call or a synonym list', note: 'Expansion adds related keywords and synonyms, so documents that never say “authentication” can match — and sometimes noise does too.' },
-  { value: 'decompose', label: 'Decomposition', original: 'Explain how AWS Inspector authentication, vulnerability ingestion and vulnerability mapping work.',
-    subs: ['How does AWS Inspector authentication work?', 'How are vulnerability findings retrieved?', 'How are AWS Inspector findings mapped to ServiceNow VR records?'], relevant: ['K1', 'K2', 'K3'],
+  { value: 'rewrite', label: 'Conversational rewrite', original: 'What about its pairing?', after: 'How does pairing work for Lumo Buds Pro?', relevant: ['K1'],
+    history: ['User: Explain Lumo Buds Pro.', 'Assistant: (explains the earbuds)'], cost: '1 LLM call before retrieval (some systems use rules)',
+    note: 'On its own, “its” could mean any product. Using the conversation, the rewrite names Lumo Buds Pro.' },
+  { value: 'expand', label: 'Query expansion', original: 'Bluetooth pairing', after: 'Bluetooth pairing, pairing mode, Device not found, forget device, reset earbuds, reconnect', relevant: ['K1', 'K5', 'K6', 'K7'], metric: 'recall',
+    cost: '1 LLM call or a synonym list', note: 'Expansion adds related keywords and synonyms, so documents that never say “pairing” can match — and sometimes noise does too.' },
+  { value: 'decompose', label: 'Decomposition', original: 'Explain how Lumo Buds Pro pairing, firmware updates and noise cancellation work.',
+    subs: ['How does Lumo Buds Pro pairing work?', 'How are firmware updates installed?', 'How is noise cancellation set on Lumo Buds Pro?'], relevant: ['K1', 'K2', 'K3'],
     cost: '1 LLM call + one search per sub-question', note: 'One search for three topics returns a mixed bag; three focused searches each find their own section.' },
-  { value: 'hyde', label: 'HyDE', original: 'How does STS AssumeRole authentication work?', after: HYDE_DOC, relevant: ['K7', 'K1'],
-    cost: '1 LLM call + 1 extra embedding', note: 'The short question matches anything that mentions AssumeRole; the hypothetical answer uses the vocabulary of a real explanation.' },
+  { value: 'hyde', label: 'HyDE', original: 'How does Bluetooth pairing work?', after: HYDE_DOC, relevant: ['K7', 'K1'],
+    cost: '1 LLM call + 1 extra embedding', note: 'The short question matches anything that mentions pairing; the hypothetical answer uses the vocabulary of a real explanation.' },
 ];
 
 function RetrievedList({ text, relevant, top = 3 }) {
@@ -502,7 +502,7 @@ function QueryScene() {
       <//>
     </div>
     <${Callout} icon=${tech === 'hyde' && wrong ? 'alert-triangle' : 'lightbulb'} tone=${tech === 'hyde' && wrong ? 'warn' : 'accent'} title=${tech === 'hyde' && wrong ? 'A wrong hypothesis steers retrieval off course.' : `${T.label}:`}>
-      ${tech === 'hyde' && wrong ? 'The made-up Tenable answer now pulls in the Tenable chunk. Only real retrieved documents count as evidence — never the hypothetical text.' : T.note}
+      ${tech === 'hyde' && wrong ? 'The made-up Speaker answer now pulls in the Speaker chunk. Only real retrieved documents count as evidence — never the hypothetical text.' : T.note}
     <//>
   </div>`;
 }
@@ -510,27 +510,27 @@ function QueryScene() {
 /* ------------------------------------------------ 5. contextual retrieval + parent-child chunks */
 
 const PARENTS = [
-  { id: 'P1', doc: 'AWS Inspector Integration', title: 'Parent 1 – Authentication' },
-  { id: 'P2', doc: 'AWS Inspector Integration', title: 'Parent 2 – Vulnerability Processing' },
-  { id: 'P3', doc: 'AWS Security Hub Integration', title: 'Parent 3 – Vulnerability Processing' },
+  { id: 'P1', doc: 'Lumo Buds Pro User Guide', title: 'Parent 1 – Pairing' },
+  { id: 'P2', doc: 'Lumo Buds Pro User Guide', title: 'Parent 2 – Battery and charging' },
+  { id: 'P3', doc: 'Lumo Speaker User Guide', title: 'Parent 3 – Battery and charging' },
 ];
 const CHILDREN = [
-  { id: '1.1', parent: 'P1', text: 'Access key configuration: enter the access key and secret key of the integration user.',
-    ctx: 'This chunk is from the AWS Inspector integration documentation, Authentication section. It describes the integration user’s keys.' },
-  { id: '1.2', parent: 'P1', text: 'STS AssumeRole validation: AccessDenied is returned when the role cannot be assumed.',
-    ctx: 'This chunk is from the AWS Inspector integration documentation, Authentication section. It describes AssumeRole validation errors.' },
-  { id: '1.3', parent: 'P1', text: 'The role ARN is set on the integration record. The user needs sts:AssumeRole permission, and the role’s trust policy must allow that user.',
-    ctx: 'This chunk is from the AWS Inspector integration documentation, Authentication section. It lists role and permission requirements.' },
-  { id: '1.4', parent: 'P1', text: 'Temporary credentials handling: credentials expire after one hour and are refreshed before each sync.',
-    ctx: 'This chunk is from the AWS Inspector integration documentation, Authentication section. It describes temporary credentials.' },
-  { id: '2.1', parent: 'P2', text: 'Findings are retrieved using the ListFindings API.',
-    ctx: 'This chunk is from the AWS Inspector integration documentation for ServiceNow Vulnerability Response. It describes how vulnerability findings are retrieved from AWS Inspector.' },
-  { id: '2.2', parent: 'P2', text: 'Each finding is transformed into a vulnerable item.',
-    ctx: 'This chunk is from the AWS Inspector integration documentation. It describes how Inspector findings are transformed.' },
-  { id: '3.1', parent: 'P3', text: 'Findings are retrieved using the GetFindings API.',
-    ctx: 'This chunk is from the AWS Security Hub integration documentation. It describes how findings are retrieved from Security Hub.' },
-  { id: '3.2', parent: 'P3', text: 'Findings are grouped by product before import.',
-    ctx: 'This chunk is from the AWS Security Hub integration documentation. It describes how Security Hub findings are grouped.' },
+  { id: '1.1', parent: 'P1', text: 'Pairing mode: hold both earbud buttons for 3 seconds until the light blinks white.',
+    ctx: 'This chunk is from the Lumo Buds Pro user guide, Pairing section. It describes how to start pairing mode.' },
+  { id: '1.2', parent: 'P1', text: 'Pairing errors: “Device not found” is shown when the earbuds cannot be detected.',
+    ctx: 'This chunk is from the Lumo Buds Pro user guide, Pairing section. It describes pairing errors.' },
+  { id: '1.3', parent: 'P1', text: 'If the earbuds are still connected to another phone, forget them in that phone’s Bluetooth settings first.',
+    ctx: 'This chunk is from the Lumo Buds Pro user guide, Pairing section. It explains why pairing fails and how to fix it.' },
+  { id: '1.4', parent: 'P1', text: 'Automatic reconnection: after the first pairing, the earbuds reconnect to the last device by themselves.',
+    ctx: 'This chunk is from the Lumo Buds Pro user guide, Pairing section. It describes automatic reconnection.' },
+  { id: '2.1', parent: 'P2', text: 'A full charge takes about 90 minutes.',
+    ctx: 'This chunk is from the Lumo Buds Pro user guide, in the Battery and charging section. It describes how long the earbuds take to charge.' },
+  { id: '2.2', parent: 'P2', text: 'The case light blinks red when the battery is below 10%.',
+    ctx: 'This chunk is from the Lumo Buds Pro user guide. It describes the charging case light.' },
+  { id: '3.1', parent: 'P3', text: 'A full charge takes about 3 hours.',
+    ctx: 'This chunk is from the Lumo Speaker user guide. It describes how long the speaker takes to charge.' },
+  { id: '3.2', parent: 'P3', text: 'The speaker plays music while plugged in.',
+    ctx: 'This chunk is from the Lumo Speaker user guide. It describes using the speaker while plugged in.' },
 ];
 const CH_TEXT = (c, withCtx) => (withCtx ? `${c.ctx} ${c.text}` : c.text);
 const IX_PLAIN = makeIndex(CHILDREN.map((c) => CH_TEXT(c, false)));
@@ -538,16 +538,16 @@ const IX_CTX = makeIndex(CHILDREN.map((c) => CH_TEXT(c, true)));
 const approxTokens = (t) => Math.round(t.length / 4);
 
 const CR_QUERIES = [
-  { value: 'find', label: 'Inspector findings', text: 'How are AWS Inspector findings retrieved?', want: '2.1',
+  { value: 'find', label: 'Buds Pro charging time', text: 'How long do Lumo Buds Pro take to charge?', want: '2.1',
     facts: [
-      { label: 'Retrieves the AWS Inspector chunk, not Security Hub’s', test: (top, ctx) => top === '2.1' && !ctx.tie, fail: 'Both chunks read “Findings are retrieved using the … API” — nothing says which integration.' },
-      { label: 'Names the API: ListFindings', test: (top, ctx) => ctx.text.includes('ListFindings') && !ctx.tie, fail: 'ListFindings and GetFindings both arrive; the LLM has to guess which is Inspector’s.' },
+      { label: 'Retrieves the Buds Pro chunk, not the Speaker’s', test: (top, ctx) => top === '2.1' && !ctx.tie, fail: 'Both chunks read “A full charge takes about …” — nothing says which product.' },
+      { label: 'States the time: 90 minutes', test: (top, ctx) => ctx.text.includes('90 minutes') && !ctx.tie, fail: '90 minutes and 3 hours both arrive; the LLM has to guess which is the earbuds’.' },
     ] },
-  { value: 'validate', label: 'Validate AssumeRole', text: 'How does AWS Inspector validate STS AssumeRole credentials?', want: '1.2',
+  { value: 'validate', label: 'Device not found', text: 'What does ‘Device not found’ mean when pairing Lumo Buds Pro?', want: '1.2',
     facts: [
-      { label: 'Explains the AccessDenied error', test: (top, ctx) => ctx.text.includes('AccessDenied') },
-      { label: 'Which role: the role ARN on the integration record', test: (top, ctx) => ctx.text.includes('role ARN'), fail: 'That detail lives in sibling chunk 1.3, which was not retrieved.' },
-      { label: 'Which permission: sts:AssumeRole + trust policy', test: (top, ctx) => ctx.text.includes('trust policy'), fail: 'Also only in chunk 1.3 — context descriptions cannot add facts the chunk lacks.' },
+      { label: 'Explains the “Device not found” error', test: (top, ctx) => ctx.text.includes('Device not found') },
+      { label: 'Why: still connected to another phone', test: (top, ctx) => ctx.text.includes('another phone'), fail: 'That detail lives in sibling chunk 1.3, which was not retrieved.' },
+      { label: 'Fix: forget the earbuds on that phone', test: (top, ctx) => ctx.text.includes('forget'), fail: 'Also only in chunk 1.3 — context descriptions cannot add facts the chunk lacks.' },
     ] },
 ];
 
@@ -638,7 +638,7 @@ function ChunkScene() {
       </div>
     </div>
     <${Callout} icon="lightbulb" title="Different problems, combinable fixes.">
-      Contextual retrieval keeps an isolated chunk’s meaning (which integration?) at the cost of ingestion-time LLM calls. Parent-child keeps the surrounding content (which role, which permission?) at the cost of a larger payload. Try both toggles on each question.
+      Contextual retrieval keeps an isolated chunk’s meaning (which product?) at the cost of ingestion-time LLM calls. Parent-child keeps the surrounding content (why it happens, how to fix it) at the cost of a larger payload. Try both toggles on each question.
     <//>
   </div>`;
 }
@@ -646,15 +646,15 @@ function ChunkScene() {
 /* ------------------------------------------------ 6. metadata filters + document parsing */
 
 const MF_ROWS = [
-  { id: 'c1', title: 'Inspector findings guide', tenant: 'company_A', integration: 'AWS Inspector', version: '2.0', access: 'public', score: 0.91 },
-  { id: 'c2', title: 'Company B · Inspector export', tenant: 'company_B', integration: 'AWS Inspector', version: '2.0', access: 'public', score: 0.89 },
-  { id: 'c3', title: 'Inspector findings guide (v1)', tenant: 'company_A', integration: 'AWS Inspector', version: '1.0', access: 'public', score: 0.88 },
-  { id: 'c4', title: 'Inspector admin key rotation', tenant: 'company_A', integration: 'AWS Inspector', version: '2.0', access: 'admin', score: 0.86 },
-  { id: 'c5', title: 'Security Hub findings', tenant: 'company_A', integration: 'Security Hub', version: '2.0', access: 'public', score: 0.84 },
-  { id: 'c6', title: 'Tenable vulnerability import', tenant: 'company_A', integration: 'Tenable', version: '2.0', access: 'public', score: 0.8 },
-  { id: 'c7', title: 'Inspector severity mapping', tenant: 'company_A', integration: 'AWS Inspector', version: '2.0', access: 'public', score: 0.78 },
-  { id: 'c8', title: 'Company B · Inspector API keys', tenant: 'company_B', integration: 'AWS Inspector', version: '2.0', access: 'admin', score: 0.75 },
-  { id: 'c9', title: 'Inspector container findings', tenant: 'company_A', integration: 'AWS Inspector', version: '2.0', access: 'public', score: 0.72 },
+  { id: 'c1', title: 'Buds Pro troubleshooting guide', tenant: 'company_A', product: 'Lumo Buds Pro', version: '2.0', access: 'public', score: 0.91 },
+  { id: 'c2', title: 'Company B · Buds Pro repair notes', tenant: 'company_B', product: 'Lumo Buds Pro', version: '2.0', access: 'public', score: 0.89 },
+  { id: 'c3', title: 'Buds Pro troubleshooting guide (v1)', tenant: 'company_A', product: 'Lumo Buds Pro', version: '1.0', access: 'public', score: 0.88 },
+  { id: 'c4', title: 'Buds Pro repair-centre admin guide', tenant: 'company_A', product: 'Lumo Buds Pro', version: '2.0', access: 'admin', score: 0.86 },
+  { id: 'c5', title: 'Phone X troubleshooting', tenant: 'company_A', product: 'Lumo Phone X', version: '2.0', access: 'public', score: 0.84 },
+  { id: 'c6', title: 'Speaker troubleshooting', tenant: 'company_A', product: 'Lumo Speaker', version: '2.0', access: 'public', score: 0.8 },
+  { id: 'c7', title: 'Buds Pro error codes', tenant: 'company_A', product: 'Lumo Buds Pro', version: '2.0', access: 'public', score: 0.78 },
+  { id: 'c8', title: 'Company B · Buds Pro price list', tenant: 'company_B', product: 'Lumo Buds Pro', version: '2.0', access: 'admin', score: 0.75 },
+  { id: 'c9', title: 'Buds Pro firmware troubleshooting', tenant: 'company_A', product: 'Lumo Buds Pro', version: '2.0', access: 'public', score: 0.72 },
 ];
 const USERS = {
   analyst: { label: 'Company A · analyst', tenant: 'company_A', access: ['public'] },
@@ -674,7 +674,7 @@ function FiltersPanel() {
   const why = (r) => {
     if (r.tenant !== tenant) return 'other tenant';
     if (!U.access.includes(r.access)) return 'needs admin';
-    if (integ && r.integration !== 'AWS Inspector') return 'integration';
+    if (integ && r.product !== 'Lumo Buds Pro') return 'product';
     if (ver && r.version !== '2.0') return 'version';
     return null;
   };
@@ -689,23 +689,23 @@ function FiltersPanel() {
     if (w) return { s: 'bad', t: `filtered · ${w}` };
     return { s: 'na', t: 'beyond top-K' };
   };
-  const filterLine = [`tenant_id = '${tenant}'`, `access_level IN (${U.access.map((a) => `'${a}'`).join(', ')})`, ...(integ ? ["integration = 'AWS Inspector'"] : []), ...(ver ? ["version = '2.0'"] : [])];
+  const filterLine = [`tenant_id = '${tenant}'`, `access_level IN (${U.access.map((a) => `'${a}'`).join(', ')})`, ...(integ ? ["product = 'Lumo Buds Pro'"] : []), ...(ver ? ["version = '2.0'"] : [])];
   return html`<div class="v-stack">
     <div class="v-row" style=${{ gap: '10px 18px' }}>
       <${Segmented} label="Signed-in user" size="sm" value=${user} onChange=${setUser} options=${Object.entries(USERS).map(([value, u]) => ({ value, label: u.label }))} />
       <${Segmented} label="Filtering mode" size="sm" value=${mode} onChange=${setMode} options=${[{ value: 'pre', label: 'Pre-filter' }, { value: 'post', label: 'Post-filter' }]} />
     </div>
     <div class="v-row" style=${{ gap: '10px 20px' }}>
-      <${Toggle} label="integration = AWS Inspector" checked=${integ} onChange=${setInteg} />
+      <${Toggle} label="product = Lumo Buds Pro" checked=${integ} onChange=${setInteg} />
       <${Toggle} label="version = 2.0" checked=${ver} onChange=${setVer} />
       <${Toggle} label="Trust the tenant_id sent by the client" hint="a tampered request asks for the other tenant" checked=${trustClient} onChange=${setTrustClient} />
     </div>
     <${ScrollBox} class="v-formula" label="Formula" style=${{ whiteSpace: 'normal' }}>WHERE ${filterLine.join(' AND ')}${mode === 'post' ? ` — applied after fetching the top ${MF_K}` : ''}<//>
     <div class="v-panel" style=${{ overflowX: 'auto' }} ref=${scrollFocusable}>
-      ${panelTitle('table', '“Show me AWS Inspector vulnerability documentation.” · chunks by similarity (illustrative)')}
+      ${panelTitle('table', '“Show me Lumo Buds Pro troubleshooting documentation.” · chunks by similarity (illustrative)')}
       <table style=${{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', minWidth: '560px' }}>
         <thead><tr style=${{ color: 'var(--muted)', fontSize: '12px', textAlign: 'left' }}>
-          ${['sim', 'chunk', 'tenant_id', 'integration', 'version', 'access', 'outcome'].map((h) => html`<th key=${h} style=${{ padding: '4px 6px', fontWeight: 600 }}>${h}</th>`)}
+          ${['sim', 'chunk', 'tenant_id', 'product', 'version', 'access', 'outcome'].map((h) => html`<th key=${h} style=${{ padding: '4px 6px', fontWeight: 600 }}>${h}</th>`)}
         </tr></thead>
         <tbody>
           ${ranked.map((r) => {
@@ -715,7 +715,7 @@ function FiltersPanel() {
               <td class="v-mono" style=${{ padding: '5px 6px' }}>${r.score.toFixed(2)}</td>
               <td style=${{ padding: '5px 6px' }}>${r.title}</td>
               <td class="v-mono" style=${{ padding: '5px 6px', fontSize: '12px' }}>${r.tenant}</td>
-              <td style=${{ padding: '5px 6px' }}>${r.integration}</td>
+              <td style=${{ padding: '5px 6px' }}>${r.product}</td>
               <td class="v-mono" style=${{ padding: '5px 6px' }}>${r.version}</td>
               <td style=${{ padding: '5px 6px' }}>${r.access}</td>
               <td style=${{ padding: '5px 6px', whiteSpace: 'nowrap' }}><span style=${{ color: leak ? 'var(--bad)' : CHECK_STYLE[st.s].color, display: 'inline-flex', verticalAlign: '-3px', marginRight: '4px' }}><${Icon} name=${leak ? 'shield-alert' : CHECK_STYLE[st.s].icon} size=${15} /></span>${leak ? 'LEAKED' : st.t}</td>
@@ -741,25 +741,25 @@ const PARSERS = [
   { value: 'layout', label: 'Layout-aware', kind: 'Layout-aware', cost: '$$' },
   { value: 'llm', label: 'Vision LLM', kind: 'LLM-based', cost: '$$$' },
 ];
-const FLAT = 'AWS Inspector Integration Authentication The integration uses AWS STS AssumeRole to obtain temporary credentials. Configuration Parameter Description Region AWS region Role ARN IAM role Access Key AWS access key Workflow AWS Credentials STS Validation ListFindings API Plugin ID Severity 10001 Critical 10002 High';
-const LAYOUT = `# AWS Inspector Integration
-## Authentication
-The integration uses AWS STS AssumeRole to obtain temporary credentials.
-## Configuration
-| Parameter | Description |
-| Region | AWS region |
-| Role ARN | IAM role |
-| Access Key | AWS access key |
+const FLAT = 'Lumo Buds Pro Specifications Connectivity The earbuds use Bluetooth 5.3 and reconnect to the last paired device automatically. Controls Action How to do it Pairing mode Hold both buttons for 3 seconds Reset Hold the case button for 10 seconds Power off Hold both buttons for 8 seconds Workflow Open the case Bluetooth pairing Lumo app setup Model Battery life LB-1 6 hours LB-PRO-2 8 hours';
+const LAYOUT = `# Lumo Buds Pro Specifications
+## Connectivity
+The earbuds use Bluetooth 5.3 and reconnect to the last paired device automatically.
+## Controls
+| Action | How to do it |
+| Pairing mode | Hold both buttons for 3 seconds |
+| Reset | Hold the case button for 10 seconds |
+| Power off | Hold both buttons for 8 seconds |
 ## Workflow
 [figure: 3 boxes with arrows]
-| Plugin ID | Severity |
-| 10001 | Critical |
-| 10002 | High |`;
+| Model | Battery life |
+| LB-1 | 6 hours |
+| LB-PRO-2 | 8 hours |`;
 const PARSE_QS = [
-  { key: 'auth', q: 'How does the integration authenticate?' },
-  { key: 'role', q: 'Which parameter holds the IAM role?' },
-  { key: 'sev', q: 'What is the severity of plugin 10002?' },
-  { key: 'flow', q: 'What comes after STS Validation?' },
+  { key: 'auth', q: 'Which Bluetooth version do the earbuds use?' },
+  { key: 'role', q: 'How long do I hold both buttons to start pairing?' },
+  { key: 'sev', q: 'What is the battery life of LB-PRO-2?' },
+  { key: 'flow', q: 'What comes after Bluetooth pairing?' },
 ];
 
 function parseResult(parser, scanned) {
@@ -770,14 +770,14 @@ function parseResult(parser, scanned) {
   }
   if (parser === 'ocr') {
     return scanned
-      ? { out: FLAT.replace('Inspector', 'lnspector').replace('10001', '1000l'), ok: { auth: true }, note: 'OCR recovers the visible text from the image (with the odd misread character) but not the structure.' }
+      ? { out: FLAT.replace('Lumo', 'Lurno').replace('LB-1', 'LB-l'), ok: { auth: true }, note: 'OCR recovers the visible text from the image (with the odd misread character) but not the structure.' }
       : { out: FLAT, ok: { auth: true }, note: 'On a digital PDF, OCR adds cost without adding structure.' };
   }
   if (parser === 'layout') {
     return { out: LAYOUT, ok: { auth: true, role: true, sev: true }, note: `Headings, reading order and table rows are preserved${scanned ? ' (with built-in OCR for the image)' : ''}. The diagram is kept only as a figure.` };
   }
   return {
-    out: LAYOUT.replace('[figure: 3 boxes with arrows]', 'AWS Credentials → STS Validation → ListFindings API'),
+    out: LAYOUT.replace('[figure: 3 boxes with arrows]', 'Open the case → Bluetooth pairing → Lumo app setup'),
     ok: { auth: true, role: true, sev: true, flow: true },
     note: 'A vision model also turns the diagram into text. It is the most expensive option, and its output must be checked: it can misread or invent details.',
   };
@@ -790,26 +790,26 @@ function PdfMock({ scanned }) {
     style=${{ position: 'relative', padding: '14px 16px', borderRadius: '8px', border: '1px solid var(--border-strong)', background: 'var(--surface)', fontSize: '12.5px', lineHeight: 1.45,
       boxShadow: 'var(--shadow-sm)', filter: scanned ? 'grayscale(1) contrast(.9) blur(.35px)' : 'none', transform: scanned ? 'rotate(-0.6deg)' : 'none', transition: 'filter .3s, transform .3s' }}>
     <span class="vbadge" style=${{ '--tone': scanned ? 'var(--warn)' : 'var(--accent-2)', position: 'absolute', top: '8px', right: '8px' }}>${scanned ? 'scanned image' : 'PDF · text layer'}</span>
-    <div style=${{ fontWeight: 800, fontSize: '15px', marginBottom: '6px' }}>AWS Inspector Integration</div>
-    <div style=${{ fontWeight: 700 }}>Authentication</div>
-    <div style=${{ marginBottom: '6px', color: 'var(--text-2)' }}>The integration uses AWS STS AssumeRole to obtain temporary credentials.</div>
+    <div style=${{ fontWeight: 800, fontSize: '15px', marginBottom: '6px' }}>Lumo Buds Pro Specifications</div>
+    <div style=${{ fontWeight: 700 }}>Connectivity</div>
+    <div style=${{ marginBottom: '6px', color: 'var(--text-2)' }}>The earbuds use Bluetooth 5.3 and reconnect to the last paired device automatically.</div>
     <div style=${{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <table style=${{ borderCollapse: 'collapse', fontSize: '11.5px' }}>
         <tbody>
-          <tr>${['Parameter', 'Description'].map((h) => html`<th key=${h} style=${{ ...cell, background: 'var(--surface-3)' }}>${h}</th>`)}</tr>
-          ${[['Region', 'AWS region'], ['Role ARN', 'IAM role'], ['Access Key', 'AWS access key']].map(([a, b]) => html`<tr key=${a}><td style=${cell}>${a}</td><td style=${cell}>${b}</td></tr>`)}
+          <tr>${['Action', 'How to do it'].map((h) => html`<th key=${h} style=${{ ...cell, background: 'var(--surface-3)' }}>${h}</th>`)}</tr>
+          ${[['Pairing mode', 'Hold both buttons for 3 seconds'], ['Reset', 'Hold the case button for 10 seconds'], ['Power off', 'Hold both buttons for 8 seconds']].map(([a, b]) => html`<tr key=${a}><td style=${cell}>${a}</td><td style=${cell}>${b}</td></tr>`)}
         </tbody>
       </table>
       <table style=${{ borderCollapse: 'collapse', fontSize: '11.5px' }}>
         <tbody>
-          <tr>${['Plugin ID', 'Severity'].map((h) => html`<th key=${h} style=${{ ...cell, background: 'var(--surface-3)' }}>${h}</th>`)}</tr>
-          ${[['10001', 'Critical'], ['10002', 'High']].map(([a, b]) => html`<tr key=${a}><td style=${cell}>${a}</td><td style=${cell}>${b}</td></tr>`)}
+          <tr>${['Model', 'Battery life'].map((h) => html`<th key=${h} style=${{ ...cell, background: 'var(--surface-3)' }}>${h}</th>`)}</tr>
+          ${[['LB-1', '6 hours'], ['LB-PRO-2', '8 hours']].map(([a, b]) => html`<tr key=${a}><td style=${cell}>${a}</td><td style=${cell}>${b}</td></tr>`)}
         </tbody>
       </table>
     </div>
     <div style=${{ fontWeight: 700, margin: '8px 0 4px' }}>Workflow</div>
     <div class="v-row" style=${{ gap: '4px' }}>
-      <span style=${box}>AWS Credentials</span><span aria-hidden="true">→</span><span style=${box}>STS Validation</span><span aria-hidden="true">→</span><span style=${box}>ListFindings API</span>
+      <span style=${box}>Open the case</span><span aria-hidden="true">→</span><span style=${box}>Bluetooth pairing</span><span aria-hidden="true">→</span><span style=${box}>Lumo app setup</span>
     </div>
   </div>`;
 }
@@ -847,7 +847,7 @@ function ParsingPanel() {
           <${Stat} label="Relative cost per page" value=${P.cost} hint="illustrative" />
         <//>
         <${Callout} icon="alert-triangle" tone="warn" title="Garbage in, garbage out.">
-          If the table row “10002 | High” is flattened into “Plugin ID Severity 10001 Critical 10002 High”, no embedding model can restore which severity belongs to which plugin.
+          If the table row “LB-PRO-2 | 8 hours” is flattened into “Model Battery life LB-1 6 hours LB-PRO-2 8 hours”, no embedding model can restore which battery life belongs to which model.
         <//>
       </div>
     </div>

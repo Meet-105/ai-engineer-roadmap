@@ -56,15 +56,15 @@ response = client.responses.create(
 
 print(response.output_text)`,
   messages: `history = [
-    {"role": "developer", "content": "Answer questions about our security docs in 2-3 sentences."},
-    {"role": "user", "content": "What does CVSS measure?"},
+    {"role": "developer", "content": "Answer science questions for beginners in 2-3 sentences."},
+    {"role": "user", "content": "What is a light-year?"},
 ]
 
 response = client.responses.create(model="${MODEL}", input=history)
 print(response.output_text)
 
 history += response.output  # keep the model's reply in the conversation
-history.append({"role": "user", "content": "Is a score of 9.8 critical?"})
+history.append({"role": "user", "content": "How far is the nearest star after the Sun in those units?"})
 
 response = client.responses.create(model="${MODEL}", input=history)
 print(response.output_text)`,
@@ -247,12 +247,12 @@ const C = ({ children }) => html`<code class="g-code">${children}</code>`;
 
 /* ------------------------------------------------------------ 1. message builder */
 
-const DEV_DEFAULT = 'Answer questions about our security docs in 2-3 sentences. If you are not sure, say so.';
+const DEV_DEFAULT = 'Answer science questions for beginners in 2-3 sentences. If you are not sure, say so.';
 const SCRIPT = [
-  { q: 'What does CVSS measure?', a: 'CVSS, the Common Vulnerability Scoring System, rates how severe a software vulnerability is on a scale from 0 to 10, based on how it can be exploited and its impact on confidentiality, integrity and availability.' },
-  { q: 'Is a score of 9.8 critical?', a: 'Yes. CVSS rates scores from 9.0 to 10.0 as Critical, so 9.8 is in the highest severity band.' },
-  { q: 'What should we patch first?', a: 'Start with vulnerabilities known to be exploited in the wild, such as those in CISA’s Known Exploited Vulnerabilities catalog, on internet-facing systems, then work down by severity and by how important each asset is.' },
-  { q: 'Summarise our chat in one sentence.', a: 'CVSS scores severity from 0 to 10, 9.8 counts as Critical, and exploited, internet-facing issues should be patched first.' },
+  { q: 'What is a light-year?', a: 'A light-year is the distance light travels in one year: about 9.46 trillion kilometres. Despite the name, it measures distance, not time.' },
+  { q: 'How far is the nearest star after the Sun in those units?', a: 'Proxima Centauri, the nearest star after the Sun, is about 4.24 light-years away, roughly 40 trillion kilometres.' },
+  { q: 'Could a spacecraft get there in my lifetime?', a: 'No. Voyager 1, one of the fastest spacecraft leaving the solar system, travels at about 17 km/s, so it would need roughly 75,000 years to cover that distance.' },
+  { q: 'Summarise our chat in one sentence.', a: 'A light-year is about 9.46 trillion km, Proxima Centauri is 4.24 of them away, and today’s spacecraft would need tens of thousands of years to get there.' },
 ];
 const START_TURNS = [{ q: SCRIPT[0].q, a: SCRIPT[0].a }];
 const FREE_REPLY = '(Simulated reply.) In your app this text arrives as response.output_text, and you add it to history before the next request.';

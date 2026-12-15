@@ -9,12 +9,17 @@ Reads data/raw/<slug>.json (written by fetch_conversations.py) and writes:
   content/search.json         plain-text search index grouped by section
   content/glossary.json       glossary terms with definitions quoted from their home sections
 
-The conversation text is never rewritten, with one exception: example names that
-identified the person who asked the questions are replaced (rules in check_names.py).
-Before anything is written the generated content is checked for those names, and after
-writing, the whole deploy set (including the hand-written assets) is scanned again. The
-clean reading view hides, but never edits, the reviewed items in scripts/editorial.json;
-the site's "Show original" toggle brings them back.
+Two kinds of change are made to the shared text. Example names that identified the person
+who asked the questions are replaced in the published JSON (rules in check_names.py);
+before anything is written the generated content is checked for those names, and after
+writing, the whole deploy set (including the hand-written assets) is scanned again. And in
+ten guides the clean reading view shows everyday examples instead of the original
+enterprise-security ones ("adapted" in scripts/editorial.json, written by
+scripts/apply_examples.py from example-adaptation-exact.md): content/topics keeps the shared
+text next to the replacements, and every replacement must cover a whole block that is
+exactly its original, or the build stops. The clean view also hides the reviewed items in
+scripts/editorial.json. The search index, outline and glossary quotes follow the clean
+view; the site's "Show original" toggle brings back the text as shared.
 
 Run inside the project virtual environment:
     .venv/bin/python scripts/build_content.py [--review]
@@ -407,6 +412,54 @@ def paragraphs(els: list, constants: dict, blocks: list) -> list:
     return out
 
 
+LITERAL_RX = re.compile(r'"(?:[^"\\]|\\.)*"')
+
+
+def adapt(slug: str, code: str, constants: dict, widgets: dict, components: dict, items: list):
+    """Check one guide's adapted examples (scripts/editorial.json "adapted", written by
+    scripts/apply_examples.py) against the shared text: every entry must replace a whole
+    block that is exactly its original. Returns the constants as the clean view shows them and
+    the replacements the browser swaps in there ("Show original" keeps the shared text)."""
+    view, texts, codes, literals, images = dict(constants), {}, {}, [], []
+    adapted_code = code
+    for item in items:
+        kind, label = item["kind"], f"[{slug}] adapted {item['kind']} ({item.get('where', '')})"
+        if kind == "text":
+            for k in item["constants"]:
+                if constants.get(str(k)) != item["original"]:
+                    raise SystemExit(f"{label}: constant {k} is not the original {item['original'][:60]!r}")
+                if k in texts:
+                    raise SystemExit(f"{label}: constant {k} is replaced twice")
+                texts[k] = view[str(k)] = item["text"]
+        elif kind == "code":
+            w = widgets.get(item["block"])
+            if not w or w.get("type") != "code_block" or w.get("content") != item["original"]:
+                raise SystemExit(f"{label}: code block {item['block']} is not the original")
+            if item["block"] in codes:
+                raise SystemExit(f"{label}: code block {item['block']} is replaced twice")
+            codes[item["block"]] = item["text"]
+        elif kind == "program":
+            original, text = item["original"], item["text"]
+            if not (LITERAL_RX.fullmatch(original) and LITERAL_RX.fullmatch(text)):
+                raise SystemExit(f"{label}: program text must be one double-quoted string literal")
+            if adapted_code.count(original) != item["count"]:
+                raise SystemExit(f"{label}: {original[:60]!r} occurs {adapted_code.count(original)}×, expected {item['count']}×")
+            adapted_code = adapted_code.replace(original, text)
+            literals.append([original, text])
+        elif kind == "image":
+            if not ((components.get(item["image"]) or {}).get("state") or {}).get("images"):
+                raise SystemExit(f"{label}: {item['image']} is not a web image of this guide")
+            images.append(item["image"])
+        else:
+            raise SystemExit(f"{label}: unknown kind")
+    if adapted_code != code:
+        if strip_literals(adapted_code) != strip_literals(code):
+            raise SystemExit(f"[{slug}] adapted program text changes more than string literals")
+        validate_program(slug, adapted_code)
+    data = {"constants": {str(k): v for k, v in sorted(texts.items())}, "widgets": codes, "literals": literals, "images": images}
+    return view, (data if items else None), set(texts)
+
+
 def visible_conversation(payload: dict) -> dict:
     prompt, answer, recap, thoughts = None, None, None, []
     for node in payload["linear_conversation"]:
@@ -604,9 +657,20 @@ def build() -> None:
     asides = defaultdict(list)
     for item in EDITORIAL["hiddenAsides"]:
         asides[item["slug"]].append(item)
+    hidden_rows = defaultdict(list)
+    for item in EDITORIAL.get("hiddenRows", []):
+        hidden_rows[item["slug"]].append(item)
     image_keep = defaultdict(list)
     for item in EDITORIAL["imageKeep"]:
         image_keep[item["slug"]].append(item)
+    adapted_cfg = EDITORIAL.get("adapted") or {}
+    adapted_items = defaultdict(list)
+    for item in adapted_cfg.get("blocks", []):
+        adapted_items[item["slug"]].append(item)
+    adapted_notes = adapted_cfg.get("notes", {})
+    for slug in adapted_notes:
+        if slug not in adapted_items:
+            print(f"note: {slug} has an 'About the examples' note but no adapted blocks yet; the note is not shown")
 
     for order, topic in enumerate(TOPICS, start=1):
         slug = topic["slug"]
@@ -623,9 +687,18 @@ def build() -> None:
                       for rid, r in (op.get("componentResults") or {}).items()}
         constants = {k: anonymizer.text(v, slug) for k, v in program["constants"].items()}
         fallback = anonymizer.text(program.get("fallbackMarkdown"), slug)
+        # the clean view's text: shared constants with the reviewed example replacements
+        view, adapted, adapted_keys = adapt(slug, code, constants, widgets, components, adapted_items[slug])
+        if adapted:
+            if slug not in adapted_notes:
+                raise SystemExit(f"[{slug}] adapted guides need an 'About the examples' note in editorial.json adapted.notes")
+            adapted["note"] = adapted_notes[slug]
 
         els = parse_elements(code)
-        titles = scan_titles(els, code, constants)
+        titles = scan_titles(els, code, view)
+        for t in titles:
+            if t["constant"] in adapted_keys:
+                t["original"] = constants[str(t["constant"])]
         tops = [t for t in titles if t["top"]]
         normalize_outline(slug, tops)
         sections = collect_sections(els, titles)
@@ -649,6 +722,11 @@ def build() -> None:
             if len(keys) != 1 or len(owners) != 1:
                 raise SystemExit(f"[{slug}] hidden aside must match exactly one rendered constant: {item['text'][:60]!r}")
             i, e = owners[0]
+            # a paragraph may open with a bold or italic run; the aside is then the whole paragraph
+            while e["kind"] in ("bold", "italic") and e["parent"] is not None and els[e["parent"]]["kind"] == "text" \
+                    and text_constants(els, e["parent"])[0] == keys[0]:
+                i = e["parent"]
+                e = els[i]
             if e["kind"] != "text" or text_constants(els, i)[0] != keys[0]:
                 raise SystemExit(f"[{slug}] hidden aside must start its own paragraph: {item['text'][:60]!r}")
             hidden_consts.update(text_constants(els, i))
@@ -656,6 +734,22 @@ def build() -> None:
             if REVIEW:
                 parent = els[e["parent"]]["kind"] if e["parent"] is not None else None
                 print(f"   aside [{slug}] in <{parent}> consts={text_constants(els, i)}: {item['text'][:70]}")
+        # A hidden table row keeps its first cell (usually a step number), so numbering stays honest.
+        row_keys = []
+        for item in hidden_rows[slug]:
+            matches = []
+            for i, e in enumerate(els):
+                if e["kind"] != "table-row":
+                    continue
+                cells = [j for j, c in enumerate(els) if c["parent"] == i and c["kind"] == "table-cell"]
+                texts = ["".join(constants[str(k)] for k in text_constants(els, j)) for j in cells]
+                if texts == item["cells"]:
+                    matches.append(cells)
+            if len(matches) != 1 or len(matches[0]) < 2:
+                raise SystemExit(f"[{slug}] hidden row must match exactly one table row of two or more cells: {item['cells']!r}")
+            for j in matches[0][1:]:
+                hidden_consts.update(text_constants(els, j))
+            row_keys.append(item["cells"])
         followups = code.count(f'__dil.jsx("text",null,{json.dumps(FOLLOWUP_INTRO)})')
         if followups > 1:
             raise SystemExit(f"[{slug}] expected at most one follow-up block")
@@ -681,17 +775,19 @@ def build() -> None:
                     section_of[k] = sid
                     if hidden:
                         hidden_consts.add(k)
-                    if k in hidden_consts or not isinstance(constants[str(k)], str):
+                    if k in hidden_consts or not isinstance(view[str(k)], str):
                         continue
-                    texts.append(constants[str(k)])
+                    texts.append(view[str(k)])
             if t and hidden:
                 hidden_consts.add(t["constant"])
                 continue
             for value in texts:
                 words += len(re.findall(r"[\w'’-]+", value))
-            paras[sid] = [p for p in paragraphs(els, constants, sec["blocks"]) if p["text"] not in aside_texts]
+            paras[sid] = [p for p in paragraphs(els, view, sec["blocks"]) if p["text"] not in aside_texts]
             is_doc = t is doc
             visible_sections.append({"id": None if is_doc or not t else sid, "title": None if is_doc or not t else t["text"], "text": texts})
+        if adapted_keys & hidden_consts:
+            raise SystemExit(f"[{slug}] adapted constants {sorted(adapted_keys & hidden_consts)} are hidden in the clean view; adapt or hide, not both")
         section_paras[slug] = paras
         visible_text[slug] = visible_sections
 
@@ -720,6 +816,8 @@ def build() -> None:
         outline = []
         for t in titles:
             entry = {"id": t["id"], "text": t["text"], "level": t["level"], "top": t["top"]}
+            if t.get("original"):
+                entry["original"] = t["original"]  # the heading as shared, for "Show original"
             if t["top"]:
                 entry.update({k: t[k] for k in ("kind", "nlevel", "number", "hidden") if k in t})
             outline.append(entry)
@@ -750,9 +848,11 @@ def build() -> None:
                 "docTitle": doc["id"],
                 "hiddenSections": stubs,
                 "asides": aside_texts,
+                "hiddenRows": row_keys,
                 "followups": followups == 1,
                 "imageKeep": keep,
                 "hiddenConstants": sorted(hidden_consts),
+                "adapted": adapted,
             },
             "crossLinks": {},
         }
@@ -765,6 +865,7 @@ def build() -> None:
             "shareUrl": topic["url"],
             "model": (payload.get("model") or {}).get("title"),
             "createTime": payload.get("create_time"),
+            "adapted": bool(adapted),
             "promptTopics": [c["text"] for c in chips],
             "chips": chips,
             "stats": stats,
@@ -772,7 +873,8 @@ def build() -> None:
             "outline": outline,
         })
         search_docs.append({"slug": slug, "sections": [{"id": s["id"], "title": s["title"], "text": " ".join(s["text"])} for s in visible_sections]})
-        print(f"built {slug:<45} words={words:<6} sections={stats['sections']:<3} hidden={len(hidden_consts):<4} widgets={len(widgets):<3} followups={followups}")
+        print(f"built {slug:<45} words={words:<6} sections={stats['sections']:<3} hidden={len(hidden_consts):<4} widgets={len(widgets):<3} followups={followups}"
+              + (f" adapted={len(adapted_items[slug])}" if adapted else ""))
         if REVIEW:
             print("   chips:", [(c["text"], c["section"]) for c in chips])
             print("   closing:", manifest_topics[-1]["closing"])
@@ -843,6 +945,22 @@ def build() -> None:
         if REVIEW:
             print(f"   gloss {g['term']:<28} #{order_of[slug]:<2} {t['text'][:40]:<40} | {definition[:150]}{'…' if truncated else ''}")
 
+    # Words from the made-up example world (Lumo, SkyCast, …): defined by this site, marked only in
+    # the clean view of the guides listed, where the adapted examples use them.
+    for g in GLOSSARY.get("exampleTerms", []):
+        rx = re.compile(g["pattern"], re.I if "i" in g.get("flags", "") else 0)
+        if not rx.search(g["term"]):
+            raise SystemExit(f"example term pattern for {g['term']!r} does not match the term itself")
+        for s in g["guides"]:
+            if not topic_docs[s]["editorial"]["adapted"]:
+                raise SystemExit(f"example term {g['term']!r}: {s} has no adapted examples")
+            if not any(rx.search(v) for sec in visible_text[s] for v in sec["text"]):
+                raise SystemExit(f"example term {g['term']!r} does not occur in the adapted text of {s}")
+        glossary.append({
+            "id": g["id"], "term": g["term"], "pattern": g["pattern"], "flags": g.get("flags", ""), "mark": True,
+            "kind": "example", "definition": g["definition"], "usedIn": sorted(g["guides"], key=order_of.get),
+        })
+
 
     concept_graph = []
     for c in concepts:
@@ -893,7 +1011,10 @@ def build() -> None:
     deployed, _ = scan_names()
     if deployed.findings:
         raise SystemExit("original names in the deploy set:\n  " + "\n  ".join(deployed.findings[:20]))
-    print(f"wrote {len(manifest_topics)} topics, {len(concept_graph)} concepts, {len(glossary)} glossary terms; anonymized: {sorted(anonymized)}")
+    examples = sum(1 for g in glossary if g.get("kind") == "example")
+    print(f"wrote {len(manifest_topics)} topics, {len(concept_graph)} concepts, {len(glossary) - examples} glossary terms"
+          f" + {examples} example terms, {sum(1 for d in topic_docs.values() if d['editorial']['adapted'])} guides with adapted examples;"
+          f" anonymized: {sorted(anonymized)}")
 
 
 if __name__ == "__main__":

@@ -41,6 +41,9 @@ function scrollToSection(id, smooth = true) {
 }
 
 const hiddenLabel = (o) => `${o.number ? `${o.number} · ` : ''}Personal note (hidden)`;
+/** A heading as the current view shows it: with the adapted examples, or as shared ("Show original"). */
+const headingText = (o, clean) => (clean ? o.text : o.original || o.text);
+const sectionLabel = (o, clean) => (clean && o.hidden ? hiddenLabel(o) : headingText(o, clean));
 
 /* ---------------------------------------------------------- original-only parts */
 
@@ -94,11 +97,11 @@ function showFollowup(prompt, topic) {
 function ReadingView({ mode, onChange }) {
   return html`<div class="view-toggle" role="group" aria-label="Reading view">
     <button type="button" aria-pressed=${mode === 'clean'} class=${cx(mode === 'clean' && 'is-on')} onClick=${() => onChange('clean')}
-      title="Study-guide text only: personal notes, the prompt, follow-up suggestions and web images are tucked away">
+      title="Study-guide text with everyday examples where a guide's were adapted; personal notes, the prompt, follow-up suggestions and web images are tucked away">
       <${Icon} name="book-open" size=${15} /> Clean view
     </button>
     <button type="button" aria-pressed=${mode === 'original'} class=${cx(mode === 'original' && 'is-on')} onClick=${() => onChange('original')}
-      title="Everything in the shared conversation, including the prompt, personal notes, follow-up suggestions and web images">
+      title="The conversation exactly as shared, including the original examples, the prompt, personal notes, follow-up suggestions and web images">
       <${Icon} name="eye" size=${15} /> Show original
     </button>
   </div>`;
@@ -156,7 +159,7 @@ function useSections(meta) {
 }
 
 function Toc({ groups, active, slug, clean }) {
-  const label = (o) => (clean && o.hidden ? hiddenLabel(o) : o.text);
+  const label = (o) => sectionLabel(o, clean);
   const link = (o, on) => html`<a href=${topicHref(slug, 'guide', o.id)} class=${cx(on && 'is-active')} aria-current=${on ? 'location' : undefined}
     onClick=${() => scrollToSection(o.id)}>${label(o)}</a>`;
   return html`<nav class="toc" aria-label="Sections">
@@ -265,16 +268,16 @@ function SectionNav({ groups, active, slug, clean }) {
       ? html`<a class="section-nav__btn" href=${topicHref(slug, 'guide', prev.id)} onClick=${() => {
           keep();
           scrollToSection(prev.id);
-        }} aria-label=${`Previous section: ${clean && prev.hidden ? hiddenLabel(prev) : prev.text}`}>
+        }} aria-label=${`Previous section: ${sectionLabel(prev, clean)}`}>
           <${Icon} name="chevron-up" size=${17} />
         </a>`
       : html`<span class="section-nav__btn is-disabled" aria-hidden="true"><${Icon} name="chevron-up" size=${17} /></span>`}
-    <span class="section-nav__label"><span class="section-nav__count">${i + 1}/${all.length}</span> ${clean && current.hidden ? hiddenLabel(current) : current.text}</span>
+    <span class="section-nav__label"><span class="section-nav__count">${i + 1}/${all.length}</span> ${sectionLabel(current, clean)}</span>
     ${next
       ? html`<a class="section-nav__btn" href=${topicHref(slug, 'guide', next.id)} onClick=${() => {
           keep();
           scrollToSection(next.id);
-        }} aria-label=${`Next section: ${clean && next.hidden ? hiddenLabel(next) : next.text}`}>
+        }} aria-label=${`Next section: ${sectionLabel(next, clean)}`}>
           <${Icon} name="chevron-down" size=${17} />
         </a>`
       : html`<span class="section-nav__btn is-disabled" aria-hidden="true"><${Icon} name="chevron-down" size=${17} /></span>`}
@@ -283,7 +286,7 @@ function SectionNav({ groups, active, slug, clean }) {
 
 /* ------------------------------------------------------------------ wrap-up */
 
-function WrapUp({ app, meta }) {
+function WrapUp({ app, meta, clean }) {
   const progress = useProgress();
   const done = !!progress.topics[meta.slug]?.done;
   const byId = useMemo(() => Object.fromEntries(meta.outline.filter((o) => o.top).map((o) => [o.id, o])), [meta]);
@@ -292,7 +295,7 @@ function WrapUp({ app, meta }) {
   const card = (icon, title, items, empty) => html`<div class="wrap-up__card">
     <h3><${Icon} name=${icon} size=${17} /> ${title}</h3>
     ${items.length
-      ? html`<ul>${items.map((o) => html`<li key=${o.id}><a href=${topicHref(meta.slug, 'guide', o.id)} onClick=${() => scrollToSection(o.id)}>${o.text}</a></li>`)}</ul>`
+      ? html`<ul>${items.map((o) => html`<li key=${o.id}><a href=${topicHref(meta.slug, 'guide', o.id)} onClick=${() => scrollToSection(o.id)}>${headingText(o, clean)}</a></li>`)}</ul>`
       : html`<p class="muted">${empty}</p>`}
   </div>`;
   return html`<section class="wrap-up" id="s-wrap-up" aria-labelledby="wrap-up-title">
@@ -324,13 +327,16 @@ function WrapUp({ app, meta }) {
 
 function SourceNote({ topic, meta }) {
   const when = [meta.model, meta.createTime && formatDate(meta.createTime)].filter(Boolean).join(', ');
+  const adapted = topic.editorial?.adapted;
   return html`<aside class="original-note">
     <${Icon} name="info" size=${16} />
     <div>
       <p>
-        Source: the shared ChatGPT conversation “${topic.chatTitle}”${when ? ` (${when})` : ''}. The text is never rewritten. The clean
-        view only tucks away personal notes, the prompt, follow-up suggestions and web images; <strong>Show original</strong> brings
-        them back. Interactive elements are re-created by this site.
+        Source: the shared ChatGPT conversation “${topic.chatTitle}”${when ? ` (${when})` : ''}.
+        ${adapted
+          ? ' Its examples are adapted for beginners: where the guide used enterprise-security examples, this site shows everyday ones, made-up names included. The clean view also tucks away personal notes, the prompt, follow-up suggestions and web images; '
+          : ' The text is as shared. The clean view only tucks away personal notes, the prompt, follow-up suggestions and web images; '}
+        <strong>Show original</strong> brings back everything exactly as shared. Interactive elements are re-created by this site.
       </p>
       ${topic.anonymized
         ? html`<p>Example names in this guide were changed for privacy, so the original share is not linked.</p>`
@@ -339,9 +345,29 @@ function SourceNote({ topic, meta }) {
   </aside>`;
 }
 
+/** Adapted guides: which names are made up, with the shared text one click away. */
+function ExamplesNote({ note, clean, onModeChange }) {
+  return html`<aside class=${cx('examples-note', !clean && 'is-original')} aria-label="About the examples">
+    <${Icon} name=${clean ? 'sparkles' : 'eye'} size=${16} />
+    <div>
+      <p class="examples-note__head">
+        <strong>${clean ? 'Examples adapted for this site' : 'Original examples, as shared'}</strong>
+        <button type="button" class="ed-link-btn" onClick=${() => onModeChange(clean ? 'original' : 'clean')}>
+          ${clean ? 'Show original' : 'Show the adapted examples'}
+        </button>
+      </p>
+      <p>
+        ${clean
+          ? note
+          : 'You are reading this guide exactly as it was shared, with its original enterprise-security examples. The clean view replaces them with everyday ones, which the visual explainers always use.'}
+      </p>
+    </div>
+  </aside>`;
+}
+
 /* --------------------------------------------------------------------- guide */
 
-function GuideTab({ app, meta, state, section, active, mode }) {
+function GuideTab({ app, meta, state, section, active, mode, onModeChange }) {
   const [ready, setReady] = useState(false);
   const [current, setCurrent] = useState({ main: null, sub: null });
   const articleRef = useRef(null);
@@ -352,8 +378,8 @@ function GuideTab({ app, meta, state, section, active, mode }) {
   const topic = state.topic;
 
   const glossary = useMemo(
-    () => (state.status === 'ready' ? compileGlossary(state.glossary, meta.slug, meta.order, app.bySlug) : []),
-    [state, meta],
+    () => (state.status === 'ready' ? compileGlossary(state.glossary, meta.slug, meta.order, app.bySlug, { examples: clean }) : []),
+    [state, meta, clean],
   );
   const renderScene = useCallback(
     (scene, index, level) => html`<${SceneCard} scene=${scene} meta=${meta} index=${index} idPrefix="iscene" level=${level} inline />`,
@@ -397,7 +423,8 @@ function GuideTab({ app, meta, state, section, active, mode }) {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const line = 150;
+      // A heading counts as current once it reaches the upper third of the window, not only the very top.
+      const line = Math.max(150, window.innerHeight * 0.35);
       let main = null;
       let sub = null;
       for (const id of ids) {
@@ -448,7 +475,7 @@ function GuideTab({ app, meta, state, section, active, mode }) {
           location.hash = topicHref(meta.slug, 'guide', e.currentTarget.value).slice(1);
         }}>
           <option value="" disabled>Jump to section…</option>
-          ${groups.map((g) => html`<option key=${g.id} value=${g.id}>${clean && g.hidden ? hiddenLabel(g) : g.text}</option>`)}
+          ${groups.map((g) => html`<option key=${g.id} value=${g.id}>${sectionLabel(g, clean)}</option>`)}
           <option value="wrap-up">Wrap-up</option>
         </select>
       </div>
@@ -463,6 +490,7 @@ function GuideTab({ app, meta, state, section, active, mode }) {
         </div>
         <${Recap} recap=${topic.answer.recap} thoughts=${topic.answer.thoughts} />
       </div>`}
+      ${topic.editorial?.adapted && html`<${ExamplesNote} note=${topic.editorial.adapted.note} clean=${clean} onModeChange=${onModeChange} />`}
       <${GenUIAnswer}
         answer=${topic.answer}
         editorial=${editorial}
@@ -471,7 +499,7 @@ function GuideTab({ app, meta, state, section, active, mode }) {
         onReady=${() => setReady(true)}
       />
       <${SourceNote} topic=${topic} meta=${meta} />
-      <${WrapUp} app=${app} meta=${meta} />
+      <${WrapUp} app=${app} meta=${meta} clean=${clean} />
     </div>
     ${active && ready && html`<${SectionNav} groups=${groups} active=${current} slug=${meta.slug} clean=${clean} />`}
   </div>`;
@@ -561,7 +589,7 @@ export function TopicPage({ slug, tab, section }) {
     </header>
     ${guideMounted &&
     html`<div hidden=${activeTab !== 'guide'} role="tabpanel" aria-label="Study guide">
-      <${GuideTab} app=${app} meta=${meta} state=${state} section=${target} active=${activeTab === 'guide'} mode=${mode} />
+      <${GuideTab} app=${app} meta=${meta} state=${state} section=${target} active=${activeTab === 'guide'} mode=${mode} onModeChange=${changeMode} />
     </div>`}
     ${activeTab === 'visual' && html`<div role="tabpanel" aria-label="Visual explainers"><${VisualTab} meta=${meta} /></div>`}
     <div class="topic-body" style=${{ paddingTop: 0 }}><${Pager} prev=${prev} next=${next} /></div>

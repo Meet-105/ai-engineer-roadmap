@@ -322,35 +322,35 @@ function CitationsScene() {
 
 /* ------------------------------------------------ 4. GraphRAG */
 
-const G_QUESTION = 'How is Alex indirectly connected to AWS Security Hub?';
+const G_QUESTION = 'How is Nora Quinn indirectly connected to the Lisbon Film Festival?';
 const G_DOCS = [
-  { id: 'd1', name: 'Document 1', text: 'Alex works at Northwind Labs.', sim: 0.72, edge: 'alex>northwind', triple: ['Alex', 'WORKS_AT', 'Northwind Labs'], nodes: ['alex', 'northwind'] },
-  { id: 'd2', name: 'Document 2', text: 'Northwind Labs develops ServiceNow applications.', sim: 0.41, edge: 'northwind>snow', triple: ['Northwind Labs', 'DEVELOPS', 'ServiceNow applications'], nodes: ['northwind', 'snow'] },
-  { id: 'd3', name: 'Document 3', text: 'ServiceNow applications integrate with AWS Security Hub.', sim: 0.68, edge: 'snow>aws', triple: ['ServiceNow applications', 'INTEGRATES_WITH', 'AWS Security Hub'], nodes: ['snow', 'aws'] },
+  { id: 'd1', name: 'Document 1', text: 'Nora Quinn wrote the novel Silent Harbor.', sim: 0.72, edge: 'nora>harbor', triple: ['Nora Quinn', 'WROTE', 'Silent Harbor'], nodes: ['nora', 'harbor'] },
+  { id: 'd2', name: 'Document 2', text: 'Silent Harbor was adapted into a movie called Low Tide.', sim: 0.41, edge: 'harbor>tide', triple: ['Silent Harbor', 'ADAPTED_INTO', 'Low Tide'], nodes: ['harbor', 'tide'] },
+  { id: 'd3', name: 'Document 3', text: 'Low Tide won the Audience Award at the Lisbon Film Festival.', sim: 0.68, edge: 'tide>festival', triple: ['Low Tide', 'WON_AWARD_AT', 'Lisbon Film Festival'], nodes: ['tide', 'festival'] },
 ];
 const G_BY_SIM = [...G_DOCS].sort((a, b) => b.sim - a.sim);
 const G_NODES = [
-  { id: 'alex', x: 112, y: 62, w: 150, label: 'Alex', sub: 'Person', icon: 'user', tone: PALETTE[0] },
-  { id: 'northwind', x: 362, y: 204, w: 172, label: 'Northwind Labs', sub: 'Organization', icon: 'building-2', tone: PALETTE[0] },
-  { id: 'snow', x: 628, y: 62, w: 238, label: 'ServiceNow applications', sub: 'Product', icon: 'boxes', tone: PALETTE[1] },
-  { id: 'aws', x: 872, y: 204, w: 204, label: 'AWS Security Hub', sub: 'Security service', icon: 'shield', tone: PALETTE[2] },
+  { id: 'nora', x: 112, y: 62, w: 150, label: 'Nora Quinn', sub: 'Person', icon: 'user', tone: PALETTE[0] },
+  { id: 'harbor', x: 362, y: 204, w: 172, label: 'Silent Harbor', sub: 'Novel', icon: 'book-open', tone: PALETTE[0] },
+  { id: 'tide', x: 628, y: 62, w: 238, label: 'Low Tide', sub: 'Movie', icon: 'play', tone: PALETTE[1] },
+  { id: 'festival', x: 872, y: 204, w: 204, label: 'Lisbon Film Festival', sub: 'Film festival', icon: 'star', tone: PALETTE[2] },
 ];
 const G_COMMUNITIES = [
-  { label: 'Community A · employees & organizations', color: PALETTE[0] },
-  { label: 'B · products & technologies', color: PALETTE[1] },
-  { label: 'C · security integrations', color: PALETTE[2] },
+  { label: 'Community A · writers & books', color: PALETTE[0] },
+  { label: 'B · movies', color: PALETTE[1] },
+  { label: 'C · festivals & awards', color: PALETTE[2] },
 ];
 const G_HOPS = [
-  { nodes: ['alex', 'aws'], edges: [], text: 'Match the entities named in the question: Alex and AWS Security Hub.' },
-  { nodes: ['alex', 'northwind', 'aws'], edges: ['alex>northwind'], text: 'Hop 1 — Alex WORKS_AT Northwind Labs.' },
-  { nodes: ['alex', 'northwind', 'snow', 'aws'], edges: ['alex>northwind', 'northwind>snow'], text: 'Hop 2 — Northwind Labs DEVELOPS ServiceNow applications.' },
-  { nodes: ['alex', 'northwind', 'snow', 'aws'], edges: ['alex>northwind', 'northwind>snow', 'snow>aws'], text: 'Hop 3 — ServiceNow applications INTEGRATES_WITH AWS Security Hub. Path complete.' },
+  { nodes: ['nora', 'festival'], edges: [], text: 'Match the entities named in the question: Nora Quinn and the Lisbon Film Festival.' },
+  { nodes: ['nora', 'harbor', 'festival'], edges: ['nora>harbor'], text: 'Hop 1 — Nora Quinn WROTE Silent Harbor.' },
+  { nodes: ['nora', 'harbor', 'tide', 'festival'], edges: ['nora>harbor', 'harbor>tide'], text: 'Hop 2 — Silent Harbor ADAPTED_INTO Low Tide.' },
+  { nodes: ['nora', 'harbor', 'tide', 'festival'], edges: ['nora>harbor', 'harbor>tide', 'tide>festival'], text: 'Hop 3 — Low Tide WON_AWARD_AT Lisbon Film Festival. Path complete.' },
 ];
 const G_SEARCH = [
-  { q: 'Who works on AWS Security Hub?', type: 'Local Search', purpose: 'Investigate specific entities and their relationships.', uses: 'entities + relationships' },
-  { q: 'What are the major technologies used across our organization?', type: 'Global Search', purpose: 'Understand themes and patterns across the entire dataset.', uses: 'community summaries' },
-  { q: 'How does a particular employee’s work connect to broader technology initiatives?', type: 'DRIFT Search', purpose: 'Combine local exploration with community-level information.', uses: 'entities + community reports' },
-  { q: 'What does the AWS Inspector integration do?', type: 'Basic Search', purpose: 'Traditional vector-based retrieval may be sufficient.', uses: 'text chunks' },
+  { q: 'Which movies are based on Nora Quinn’s novels?', type: 'Local Search', purpose: 'Investigate specific entities and their relationships.', uses: 'entities + relationships' },
+  { q: 'What themes are common across the festival’s award-winning films?', type: 'Global Search', purpose: 'Understand themes and patterns across the entire dataset.', uses: 'community summaries' },
+  { q: 'How does one writer’s work connect to wider trends in festival movies?', type: 'DRIFT Search', purpose: 'Combine local exploration with community-level information.', uses: 'entities + community reports' },
+  { q: 'What is Silent Harbor about?', type: 'Basic Search', purpose: 'Traditional vector-based retrieval may be sufficient.', uses: 'text chunks' },
 ];
 
 function GraphRagScene() {
@@ -370,10 +370,10 @@ function GraphRagScene() {
   const activeEdges = mode === 'vector' ? retrieved.map((d) => d.edge) : hop.edges;
 
   let answer;
-  if (mode === 'graph') answer = hops.step === 3 ? 'Alex works at Northwind Labs, which develops ServiceNow applications that integrate with AWS Security Hub.' : hop.text;
+  if (mode === 'graph') answer = hops.step === 3 ? 'Nora Quinn wrote Silent Harbor, which was adapted into the movie Low Tide, which won the Audience Award at the Lisbon Film Festival.' : hop.text;
   else if (k === 3) answer = 'All three chunks reached the LLM, so it can connect them — provided it chains the facts in the right order.';
-  else if (k === 2) answer = 'The LLM sees “Alex works at Northwind Labs” and “ServiceNow applications integrate with AWS Security Hub”, but the bridge — Northwind Labs develops ServiceNow applications — ranked last. The chain is broken, so the answer is incomplete or guessed.';
-  else answer = 'Only “Alex works at Northwind Labs” was retrieved. Nothing links Northwind Labs to AWS Security Hub.';
+  else if (k === 2) answer = 'The LLM sees “Nora Quinn wrote the novel Silent Harbor” and “Low Tide won the Audience Award at the Lisbon Film Festival”, but the bridge — Silent Harbor was adapted into a movie called Low Tide — ranked last. The chain is broken, so the answer is incomplete or guessed.';
+  else answer = 'Only “Nora Quinn wrote the novel Silent Harbor” was retrieved. Nothing links Silent Harbor to the Lisbon Film Festival.';
   const s = G_SEARCH[q];
 
   return html`<div class="v-stack">
@@ -407,7 +407,7 @@ function GraphRagScene() {
             </div>`;
           })}
         </div>
-        <p class="v-note">${mode === 'vector' ? 'Similarity scores are illustrative: the bridge chunk shares no words with the question, so it ranks last.' : 'An LLM extracts entities (Alex → Person, Northwind Labs → Organization) and relationships at indexing time; the Leiden algorithm then groups them into communities with summaries.'}</p>
+        <p class="v-note">${mode === 'vector' ? 'Similarity scores are illustrative: the bridge chunk shares no words with the question, so it ranks last.' : 'An LLM extracts entities (Nora Quinn → Person, Silent Harbor → Novel) and relationships at indexing time; the Leiden algorithm then groups them into communities with summaries.'}</p>
       </div>
       <div class="v-stack">
         <${StatRow}>
@@ -439,32 +439,32 @@ function GraphRagScene() {
 
 /* ------------------------------------------------ 5. agentic RAG */
 
-const AG_QUESTION = 'Compare AWS Inspector and Tenable vulnerability findings and identify which vulnerabilities exist in both systems.';
+const AG_QUESTION = 'Compare TelcoOne’s and Wavelink’s roaming plans and list the countries where both plans include roaming at no extra cost.';
 const AG_TOOLS = [
   { id: 'vector', label: 'Vector DB', icon: 'database' },
   { id: 'web', label: 'Web search', icon: 'globe' },
   { id: 'graph', label: 'Knowledge graph', icon: 'network' },
   { id: 'python', label: 'Python / APIs', icon: 'code' },
 ];
-const AG_PLAN = ['Retrieve AWS Inspector details', 'Retrieve Tenable details', 'Extract CVE identifiers', 'Compare the results', 'Generate a summary'];
-const INSPECTOR = ['CVE-A', 'CVE-B', 'CVE-C'];
-const TENABLE = ['CVE-B', 'CVE-C', 'CVE-D'];
-const BOTH = INSPECTOR.filter((c) => TENABLE.includes(c));
+const AG_PLAN = ['Retrieve TelcoOne details', 'Retrieve Wavelink details', 'Extract country lists', 'Compare the results', 'Generate a summary'];
+const TELCOONE = ['Spain', 'France', 'Italy'];
+const WAVELINK = ['France', 'Italy', 'Portugal'];
+const BOTH = TELCOONE.filter((c) => WAVELINK.includes(c));
 const AGENTIC_SCRIPT = [
-  { kind: 'plan', title: 'Plan the task', body: 'A comparison of two systems → five sub-tasks (see the plan).', llm: 1 },
-  { kind: 'search', tool: 'vector', iter: 1, title: 'Search “AWS Inspector vulnerability findings”', body: 'Inspector findings list CVE-A, CVE-B, CVE-C.', ev: 'inspector', done: 1 },
-  { kind: 'check', title: 'Is there sufficient evidence?', body: 'Tenable information is missing → search again.', llm: 1 },
-  { kind: 'search', tool: 'vector', iter: 2, title: 'Search “Tenable vulnerability findings”', body: 'Only a Tenable product overview — no vulnerability identifiers.' },
-  { kind: 'check', title: 'Is there sufficient evidence?', body: 'No CVE identifiers for Tenable → rewrite the query.', llm: 1 },
-  { kind: 'search', tool: 'vector', iter: 3, title: 'Search “Tenable scan results CVE IDs”', body: 'Tenable findings list CVE-B, CVE-C, CVE-D.', ev: 'tenable', done: 2 },
-  { kind: 'check', title: 'Is there sufficient evidence?', body: 'Both sources list CVE identifiers → continue.', llm: 1, done: 3, ok: true },
-  { kind: 'tool', tool: 'python', title: 'Compare identifiers (Python tool)', body: 'set(inspector) & set(tenable) → {CVE-B, CVE-C}', ev: 'both', done: 4 },
-  { kind: 'answer', title: 'Answer with evidence and citations', body: 'CVE-B and CVE-C appear in both AWS Inspector [1] and Tenable [2] findings.', llm: 1, done: 5, complete: true },
+  { kind: 'plan', title: 'Plan the task', body: 'A comparison of two carriers → five sub-tasks (see the plan).', llm: 1 },
+  { kind: 'search', tool: 'vector', iter: 1, title: 'Search “TelcoOne roaming countries”', body: 'TelcoOne’s plan lists Spain, France, Italy.', ev: 'telcoone', done: 1 },
+  { kind: 'check', title: 'Is there sufficient evidence?', body: 'Wavelink information is missing → search again.', llm: 1 },
+  { kind: 'search', tool: 'vector', iter: 2, title: 'Search “Wavelink roaming countries”', body: 'Only a Wavelink marketing page — no country list.' },
+  { kind: 'check', title: 'Is there sufficient evidence?', body: 'No country list for Wavelink → rewrite the query.', llm: 1 },
+  { kind: 'search', tool: 'vector', iter: 3, title: 'Search “Wavelink roaming country list”', body: 'Wavelink’s plan lists France, Italy, Portugal.', ev: 'wavelink', done: 2 },
+  { kind: 'check', title: 'Is there sufficient evidence?', body: 'Both sources list countries → continue.', llm: 1, done: 3, ok: true },
+  { kind: 'tool', tool: 'python', title: 'Compare the lists (Python tool)', body: 'set(telcoone) & set(wavelink) → {France, Italy}', ev: 'both', done: 4 },
+  { kind: 'answer', title: 'Answer with evidence and citations', body: 'France and Italy are in both the TelcoOne [1] and Wavelink [2] roaming lists.', llm: 1, done: 5, complete: true },
 ];
 const TRADITIONAL_SCRIPT = [
-  { kind: 'search', tool: 'vector', iter: 1, title: 'Search “AWS Inspector”', body: 'Inspector findings list CVE-A, CVE-B, CVE-C.', ev: 'inspector' },
-  { kind: 'search', tool: 'vector', iter: 1, title: 'Search “Tenable”', body: 'Only a Tenable product overview — no vulnerability identifiers.' },
-  { kind: 'answer', title: 'Generate once from whatever was retrieved', body: 'Lists the Inspector CVEs but cannot say which also appear in Tenable — nothing checked whether the evidence was sufficient.', llm: 1, complete: false },
+  { kind: 'search', tool: 'vector', iter: 1, title: 'Search “TelcoOne”', body: 'TelcoOne’s plan lists Spain, France, Italy.', ev: 'telcoone' },
+  { kind: 'search', tool: 'vector', iter: 1, title: 'Search “Wavelink”', body: 'Only a Wavelink marketing page — no country list.' },
+  { kind: 'answer', title: 'Generate once from whatever was retrieved', body: 'Lists the TelcoOne countries but cannot say which are also in Wavelink’s plan — nothing checked whether the evidence was sufficient.', llm: 1, complete: false },
 ];
 const STEP_ICON = { plan: 'list-checks', search: 'search', check: 'scan-eye', tool: 'code', answer: 'message-circle', stop: 'ban' };
 
@@ -472,7 +472,7 @@ function agenticRun(limit) {
   const out = [];
   for (const s of AGENTIC_SCRIPT) {
     if (s.iter && s.iter > limit) {
-      out.push({ kind: 'stop', title: 'Guardrail: iteration limit reached', body: `Stopped after ${limit} retrieval ${limit === 1 ? 'round' : 'rounds'} — return a partial answer that says the Tenable evidence is missing, or ask the user.`, complete: false });
+      out.push({ kind: 'stop', title: 'Guardrail: iteration limit reached', body: `Stopped after ${limit} retrieval ${limit === 1 ? 'round' : 'rounds'} — return a partial answer that says the Wavelink evidence is missing, or ask the user.`, complete: false });
       break;
     }
     out.push(s);
@@ -480,7 +480,7 @@ function agenticRun(limit) {
   return out;
 }
 
-function CveChips({ ids, tone: t }) {
+function ListChips({ ids, tone: t }) {
   return html`<span class="v-row" style=${{ gap: '4px', display: 'inline-flex' }}>${ids.map((c) => html`<span key=${c} class="v-token" style=${{ '--tone': t, fontSize: '12px' }}>${c}</span>`)}</span>`;
 }
 
@@ -550,11 +550,11 @@ function AgenticScene() {
         <div class="v-panel">
           ${panelTitle('archive', 'Evidence gathered')}
           <div class="v-stack" style=${{ gap: '6px', fontSize: '13px' }}>
-            <div>AWS Inspector: ${ev.has('inspector') ? html`<${CveChips} ids=${INSPECTOR} tone=${PALETTE[1]} />` : html`<span class="v-muted">—</span>`}</div>
-            <div>Tenable: ${ev.has('tenable') ? html`<${CveChips} ids=${TENABLE} tone=${PALETTE[2]} />` : html`<span class="v-muted">${seen.some((s) => s.title.includes('Tenable')) ? 'overview only, no CVE IDs' : '—'}</span>`}</div>
-            <div>In both: ${ev.has('both') ? html`<${CveChips} ids=${BOTH} tone=${PALETTE[3]} />` : html`<span class="v-muted">—</span>`}</div>
+            <div>TelcoOne: ${ev.has('telcoone') ? html`<${ListChips} ids=${TELCOONE} tone=${PALETTE[1]} />` : html`<span class="v-muted">—</span>`}</div>
+            <div>Wavelink: ${ev.has('wavelink') ? html`<${ListChips} ids=${WAVELINK} tone=${PALETTE[2]} />` : html`<span class="v-muted">${seen.some((s) => s.title.includes('Wavelink')) ? 'marketing page only, no country list' : '—'}</span>`}</div>
+            <div>In both: ${ev.has('both') ? html`<${ListChips} ids=${BOTH} tone=${PALETTE[3]} />` : html`<span class="v-muted">—</span>`}</div>
           </div>
-          <p class="v-note">CVE IDs are illustrative placeholders.</p>
+          <p class="v-note">Country lists are illustrative.</p>
         </div>
         <${StatRow}>
           <${Stat} label="LLM calls" value=${llmCalls} />
@@ -569,7 +569,7 @@ function AgenticScene() {
             ${cur.complete
               ? 'The agent planned, noticed missing evidence twice, searched again, used Python to compare, and only then answered — more calls and latency, but a verifiable result.'
               : mode === 'traditional'
-                ? 'The fixed pipeline never checked whether the Tenable results contained identifiers, so it could not complete the comparison.'
+                ? 'The fixed pipeline never checked whether the Wavelink results contained a country list, so it could not complete the comparison.'
                 : 'Limits on iterations, tool calls and time keep agents predictable and affordable — when a limit is hit, say what is missing instead of guessing.'}
           <//>`
         : html`<p class="v-small v-muted" style=${{ margin: 0 }}>Press play or step through to run the ${mode === 'agentic' ? 'agent' : 'pipeline'}. Production agents also need tool permissions, timeouts, tracing and human approval for sensitive actions.</p>`}
@@ -583,12 +583,12 @@ const GRADE_LABELS = ['not relevant', 'partially relevant', 'relevant', 'highly 
 const LAB_PRESETS = [
   { value: 'cp', label: 'Context precision', query: 'What is the password reset procedure?', missing: 0,
     items: [['Password reset instructions', 2], ['Laptop security guidelines', 0], ['Identity portal instructions', 2], ['Employee onboarding', 0], ['Account recovery procedure', 2]] },
-  { value: 'recall', label: 'Recall@K', query: 'How does AWS Inspector identify vulnerable container images?', missing: 2,
+  { value: 'recall', label: 'Recall@K', query: 'How do noise-cancelling headphones block outside sound?', missing: 2,
     items: 'ABCDEFGHIJ'.split('').map((l, i) => [`Document ${l}`, [0, 2, 4].includes(i) ? 2 : 0]) },
-  { value: 'mrr', label: 'MRR', query: 'What is the process for creating a new AWS Inspector integration?', missing: 0,
-    items: [['General AWS documentation', 0], ['AWS Security Hub configuration', 0], ['AWS Inspector integration guide', 2], ['AWS credentials documentation', 2], ['Integration troubleshooting', 2]] },
-  { value: 'ndcg', label: 'nDCG', query: 'Explain AWS Inspector container vulnerability scanning.', missing: 0,
-    items: [['A · explains container vulnerability scanning', 3], ['B · explains AWS Inspector generally', 2], ['C · mentions container images briefly', 1], ['D · unrelated AWS services', 0], ['E · AWS vulnerability management', 2]] },
+  { value: 'mrr', label: 'MRR', query: 'How do I reset my account password?', missing: 0,
+    items: [['General account overview', 0], ['Two-factor authentication setup', 0], ['Reset your password', 2], ['Account recovery options', 2], ['Sign-in troubleshooting', 2]] },
+  { value: 'ndcg', label: 'nDCG', query: 'Explain how to cook rice on the stove.', missing: 0,
+    items: [['A · step-by-step stovetop rice guide', 3], ['B · rice varieties and how to cook them', 2], ['C · dinner ideas that mention rice once', 1], ['D · unrelated chocolate-cake recipe', 0], ['E · cooking grains: rice, quinoa, oats', 2]] },
 ];
 const loadItems = (p) => p.items.map(([title, grade], i) => ({ id: `${p.value}-${i}`, title, grade }));
 const disc = (i) => Math.log2(i + 2);
@@ -768,6 +768,6 @@ export default [
   { id: 'reranking', title: 'Reranking: from similar to relevant', icon: 'arrow-down-up', summary: 'Run a cross-encoder over the guide’s password-reset results and watch the answering chunk climb into the LLM’s context.', guide: ['2. Reranking', '6. Context Precision'], Component: RerankScene },
   { id: 'citations', title: 'Citations: trace every claim to its source', icon: 'quote', summary: 'Click the claims in four answer variants to resolve their source IDs and see which citation checks pass.', guide: ['3. Citations in RAG'], Component: CitationsScene },
   { id: 'graphrag', title: 'GraphRAG: connect facts across documents', icon: 'network', summary: 'Answer the guide’s multi-hop question with top-k chunks, then by traversing the knowledge graph.', guide: ['4. GraphRAG', '7. Context Recall'], Component: GraphRagScene },
-  { id: 'agentic', title: 'Agentic RAG: plan, retrieve, check, repeat', icon: 'bot', summary: 'Run the guide’s AWS Inspector vs Tenable comparison through a fixed pipeline and through an agent with an iteration limit.', guide: ['5. Agentic RAG'], Component: AgenticScene },
+  { id: 'agentic', title: 'Agentic RAG: plan, retrieve, check, repeat', icon: 'bot', summary: 'Run the guide’s TelcoOne vs Wavelink roaming comparison through a fixed pipeline and through an agent with an iteration limit.', guide: ['5. Agentic RAG'], Component: AgenticScene },
   { id: 'metrics-lab', title: 'Retrieval metrics lab', icon: 'gauge', summary: 'Grade and reorder retrieved chunks and watch Precision@K, Recall@K, context precision, MRR, nDCG and context recall recompute.', guide: ['6. Context Precision', '7. Context Recall', '8. Recall@K', '9. MRR', '10. nDCG', '11. Understanding all evaluation metrics'], Component: MetricsLabScene },
 ];

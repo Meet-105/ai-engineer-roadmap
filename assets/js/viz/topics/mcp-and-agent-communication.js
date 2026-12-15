@@ -13,44 +13,44 @@ const json = (obj) => JSON.stringify(obj, null, 2);
 /* ------------------------------------------------ 1. everything together */
 
 const E2E_NODES = [
-  { id: 'user', x: 90, y: 70, w: 150, label: 'User', sub: 'security analyst', icon: 'user', tone: 'muted' },
+  { id: 'user', x: 90, y: 70, w: 150, label: 'User', sub: 'librarian', icon: 'user', tone: 'muted' },
   { id: 'orch', x: 330, y: 70, w: 196, label: 'Orchestrator agent', sub: 'MCP host + LLM', icon: 'bot', tone: 'accent' },
-  { id: 'sec', x: 790, y: 70, w: 196, label: 'Security agent', sub: 'A2A server', icon: 'shield', tone: 'violet' },
-  { id: 'awsmcp', x: 170, y: 220, w: 190, label: 'Inspector MCP', sub: 'MCP server', icon: 'server', tone: 'info' },
+  { id: 'remind', x: 790, y: 70, w: 196, label: 'Reminder agent', sub: 'A2A server', icon: 'bell', tone: 'violet' },
+  { id: 'loansmcp', x: 170, y: 220, w: 190, label: 'Loans MCP', sub: 'MCP server', icon: 'server', tone: 'info' },
   { id: 'auth', x: 475, y: 220, w: 160, label: 'Authorization', sub: 'OAuth · RBAC', icon: 'lock', tone: 'warn' },
-  { id: 'snmcp', x: 790, y: 220, w: 180, label: 'ServiceNow MCP', sub: 'MCP server', icon: 'server', tone: 'info' },
-  { id: 'awsapi', x: 170, y: 360, w: 160, label: 'AWS Inspector', sub: 'findings API', icon: 'cloud', tone: 'muted' },
+  { id: 'membersmcp', x: 790, y: 220, w: 180, label: 'Members MCP', sub: 'MCP server', icon: 'server', tone: 'info' },
+  { id: 'loans', x: 170, y: 360, w: 160, label: 'Loans system', sub: 'loans API', icon: 'book-open', tone: 'muted' },
   { id: 'human', x: 475, y: 360, w: 170, label: 'Human approval', sub: 'admin confirms', icon: 'user-check', tone: 'pink' },
-  { id: 'sn', x: 790, y: 360, w: 180, label: 'ServiceNow', sub: 'vulnerable items', icon: 'database', tone: 'muted' },
+  { id: 'members', x: 790, y: 360, w: 180, label: 'Members system', sub: 'member records', icon: 'users', tone: 'muted' },
 ];
 const E2E_EDGES = [
   { from: 'user', to: 'orch', both: true },
-  { from: 'orch', to: 'awsmcp', label: 'tools/call' },
-  { from: 'awsmcp', to: 'awsapi', label: 'REST API' },
-  { from: 'orch', to: 'sec', curve: -16, label: 'A2A task', labelDy: -8 },
-  { from: 'sec', to: 'orch', curve: -16, label: 'artifact', labelDy: 8 },
-  { from: 'sec', to: 'snmcp', label: 'MCP' },
-  { from: 'snmcp', to: 'sn', label: 'REST API' },
+  { from: 'orch', to: 'loansmcp', label: 'tools/call' },
+  { from: 'loansmcp', to: 'loans', label: 'REST API' },
+  { from: 'orch', to: 'remind', curve: -16, label: 'A2A task', labelDy: -8 },
+  { from: 'remind', to: 'orch', curve: -16, label: 'artifact', labelDy: 8 },
+  { from: 'remind', to: 'membersmcp', label: 'MCP' },
+  { from: 'membersmcp', to: 'members', label: 'REST API' },
   { from: 'orch', to: 'auth', label: 'authorize' },
   { from: 'auth', to: 'human', label: 'needs approval' },
-  { from: 'human', to: 'snmcp', label: 'approved → tools/call' },
+  { from: 'human', to: 'membersmcp', label: 'approved → tools/call' },
 ];
 const E2E_STEPS = [
-  { title: 'The orchestrator understands the request', nodes: ['user', 'orch'], edges: ['user>orch'], body: '“Find critical vulnerabilities from AWS Inspector, analyse their risk and update the matching ServiceNow records.” The orchestrator is the MCP host: it runs the LLM and its MCP clients.' },
-  { title: 'An MCP client connects to the Inspector server', nodes: ['orch', 'awsmcp'], edges: ['orch>awsmcp'], body: 'One client per server: initialize, negotiate the protocol version and capabilities, then tools/list to discover what the server offers.' },
-  { title: 'tools/call search_vulnerabilities', nodes: ['orch', 'awsmcp', 'awsapi'], edges: ['orch>awsmcp', 'awsmcp>awsapi'], body: 'The LLM picks the tool and its arguments; the client sends a JSON-RPC tools/call. The MCP server — an adapter — calls the real AWS Inspector API.' },
-  { title: 'A2A: delegate the analysis', nodes: ['orch', 'sec'], edges: ['orch>sec'], body: 'The findings go to an independent Security Analysis Agent as an A2A task. MCP connects agents to tools; A2A connects agents to agents.' },
-  { title: 'The security agent analyses — using its own MCP server', nodes: ['sec', 'snmcp', 'sn'], edges: ['sec>snmcp', 'snmcp>sn'], body: 'It retrieves the matching ServiceNow records through a separate MCP server. Servers don’t share each other’s credentials or context.' },
-  { title: 'It returns recommendations as an artifact', nodes: ['sec', 'orch'], edges: ['sec>orch'], body: 'The A2A task completes and its artifact — recommended status updates — returns to the orchestrator.' },
+  { title: 'The orchestrator understands the request', nodes: ['user', 'orch'], edges: ['user>orch'], body: '“Find loans overdue by more than 30 days, decide who needs a reminder and update the matching member records.” The orchestrator is the MCP host: it runs the LLM and its MCP clients.' },
+  { title: 'An MCP client connects to the Loans server', nodes: ['orch', 'loansmcp'], edges: ['orch>loansmcp'], body: 'One client per server: initialize, negotiate the protocol version and capabilities, then tools/list to discover what the server offers.' },
+  { title: 'tools/call search_loans', nodes: ['orch', 'loansmcp', 'loans'], edges: ['orch>loansmcp', 'loansmcp>loans'], body: 'The LLM picks the tool and its arguments; the client sends a JSON-RPC tools/call. The MCP server — an adapter — calls the library’s real loans API.' },
+  { title: 'A2A: delegate the decision', nodes: ['orch', 'remind'], edges: ['orch>remind'], body: 'The overdue loans go to an independent Reminder Agent as an A2A task. MCP connects agents to tools; A2A connects agents to agents.' },
+  { title: 'The reminder agent decides — using its own MCP server', nodes: ['remind', 'membersmcp', 'members'], edges: ['remind>membersmcp', 'membersmcp>members'], body: 'It retrieves the matching member records through a separate MCP server. Servers don’t share each other’s credentials or context.' },
+  { title: 'It returns recommendations as an artifact', nodes: ['remind', 'orch'], edges: ['remind>orch'], body: 'The A2A task completes and its artifact — recommended reminders — returns to the orchestrator.' },
   { title: 'Authorization check', nodes: ['orch', 'auth'], edges: ['orch>auth'], body: 'Can this user update these records? The token’s audience and scopes, plus RBAC/ABAC rules, are enforced outside the prompt.' },
   { title: 'Human approval for a consequential change', nodes: ['auth', 'human'], edges: ['auth>human'], body: 'Being allowed to update is not the same as approving this particular update, so the application asks first.' },
-  { title: 'The ServiceNow MCP server executes the update', nodes: ['human', 'snmcp', 'sn'], edges: ['human>snmcp', 'snmcp>sn'], body: 'Only now does tools/call reach the server that writes to ServiceNow — validated server-side, with an audit trail.' },
+  { title: 'The Members MCP server executes the update', nodes: ['human', 'membersmcp', 'members'], edges: ['human>membersmcp', 'membersmcp>members'], body: 'Only now does tools/call reach the server that writes to the members system — validated server-side, with an audit trail.' },
   { title: 'Verify and report', nodes: ['orch', 'user'], edges: ['user>orch'], body: 'The system verifies the updates and reports back. LLM + LangGraph + MCP + A2A + computer use + OAuth/RBAC: each solves a different part.' },
 ];
 
 function EndToEndScene() {
   return html`<${FlowStepper} nodes=${E2E_NODES} edges=${E2E_EDGES} steps=${E2E_STEPS} width=${1000} height=${400} minWidth=${700}
-    label="Enterprise vulnerability management agent using MCP, A2A and authorization" />`;
+    label="Library operations agent using MCP, A2A and authorization" />`;
 }
 
 /* ------------------------------------------------ 2. host, clients, servers */
@@ -60,7 +60,7 @@ const SERVERS = [
   { id: 'postgres', name: 'PostgreSQL', caps: ['Query database', 'Inspect schema'], local: true, sys: 'PostgreSQL DB' },
   { id: 'slack', name: 'Slack', caps: ['Search messages', 'Send messages'], local: false, sys: 'Slack API' },
   { id: 'fs', name: 'Filesystem', caps: ['Read files', 'Write files', 'Search files'], local: true, sys: 'Local files' },
-  { id: 'jira', name: 'Jira', caps: ['Create tickets', 'Update tickets'], local: false, sys: 'Jira API' },
+  { id: 'calendar', name: 'Google Calendar', caps: ['Create events', 'Update events'], local: false, sys: 'Calendar API' },
 ];
 
 function archGraph(ids) {
@@ -83,7 +83,7 @@ function archGraph(ids) {
 }
 
 function ArchitectureScene() {
-  const [ids, setIds] = useState(['github', 'postgres', 'jira']);
+  const [ids, setIds] = useState(['github', 'postgres', 'slack']);
   const [sel, setSel] = useState('github');
   const [apps, setApps] = useState(3);
   const g = useMemo(() => archGraph(ids), [ids]);
@@ -136,9 +136,9 @@ function ArchitectureScene() {
 
 const PROTO = '2025-06-18';
 const PRIMS = {
-  tools: { label: 'Tools', icon: 'wrench', server: 'Jira Assistant', initiator: 'Model / agent', kind: 'Action-oriented · call', note: 'Tools are model-controlled: the LLM picks one and writes the arguments; the server executes it.' },
-  resources: { label: 'Resources', icon: 'file-text', server: 'ServiceNow Assistant', initiator: 'Application / client', kind: 'Data-oriented · read', note: 'Resources are application-controlled context, addressed by URI.' },
-  prompts: { label: 'Prompts', icon: 'message-square', server: 'ServiceNow Assistant', initiator: 'User / application', kind: 'Template-oriented · get', note: 'Prompts are reusable templates that standardise common workflows.' },
+  tools: { label: 'Tools', icon: 'wrench', server: 'GitHub Assistant', initiator: 'Model / agent', kind: 'Action-oriented · call', note: 'Tools are model-controlled: the LLM picks one and writes the arguments; the server executes it.' },
+  resources: { label: 'Resources', icon: 'file-text', server: 'Library Assistant', initiator: 'Application / client', kind: 'Data-oriented · read', note: 'Resources are application-controlled context, addressed by URI.' },
+  prompts: { label: 'Prompts', icon: 'message-square', server: 'Library Assistant', initiator: 'User / application', kind: 'Template-oriented · get', note: 'Prompts are reusable templates that standardise common workflows.' },
 };
 
 function rpcMessages(prim) {
@@ -155,28 +155,28 @@ function rpcMessages(prim) {
     msgs.push(
       { dir: 'req', method: 'tools/list', note: 'Discover the available tools.', body: { jsonrpc: '2.0', id: 2, method: 'tools/list' } },
       { dir: 'res', method: 'result', note: 'Name, description and JSON input schema — exactly what the LLM is shown.',
-        body: { jsonrpc: '2.0', id: 2, result: { tools: [{ name: 'search_jira_issues', description: 'Search Jira issues', inputSchema: { type: 'object', properties: { status: { type: 'string' }, type: { type: 'string' } } } }] } } },
+        body: { jsonrpc: '2.0', id: 2, result: { tools: [{ name: 'search_github_issues', description: 'Search GitHub issues', inputSchema: { type: 'object', properties: { status: { type: 'string' }, label: { type: 'string' } } } }] } } },
       { dir: 'req', method: 'tools/call', note: 'The LLM chose this tool and generated the arguments; the client sends the call.',
-        body: { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_jira_issues', arguments: { status: 'Open', type: 'Vulnerability' } } } },
-      { dir: 'res', method: 'result', note: 'The server validated the request, called the Jira API and returned structured content.',
-        body: { jsonrpc: '2.0', id: 3, result: { content: [{ type: 'text', text: 'Found 12 open vulnerabilities.' }], isError: false } } },
+        body: { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_github_issues', arguments: { status: 'Open', label: 'bug' } } } },
+      { dir: 'res', method: 'result', note: 'The server validated the request, called the GitHub API and returned structured content.',
+        body: { jsonrpc: '2.0', id: 3, result: { content: [{ type: 'text', text: 'Found 12 open bugs.' }], isError: false } } },
     );
   } else if (prim === 'resources') {
-    const uri = 'servicenow://vulnerabilities/schema';
+    const uri = 'library://books/schema';
     msgs.push(
       { dir: 'req', method: 'resources/list', note: 'Discover the available resources.', body: { jsonrpc: '2.0', id: 2, method: 'resources/list' } },
-      { dir: 'res', method: 'result', note: 'Each resource is addressed by a URI.', body: { jsonrpc: '2.0', id: 2, result: { resources: [{ uri, name: 'get_vulnerability_schema', mimeType: 'text/plain' }] } } },
+      { dir: 'res', method: 'result', note: 'Each resource is addressed by a URI.', body: { jsonrpc: '2.0', id: 2, result: { resources: [{ uri, name: 'get_book_schema', mimeType: 'text/plain' }] } } },
       { dir: 'req', method: 'resources/read', note: 'The application reads the resource to use as context.', body: { jsonrpc: '2.0', id: 3, method: 'resources/read', params: { uri } } },
       { dir: 'res', method: 'result', note: 'Contents come back as text (or binary) for the host to add to the LLM’s context.',
-        body: { jsonrpc: '2.0', id: 3, result: { contents: [{ uri, mimeType: 'text/plain', text: 'Table: sn_vul_vulnerable_item\nFields: number, severity, state, first_found, last_found' }] } } },
+        body: { jsonrpc: '2.0', id: 3, result: { contents: [{ uri, mimeType: 'text/plain', text: 'Table: books\nFields: isbn, title, author, status, due_date' }] } } },
     );
   } else {
     msgs.push(
       { dir: 'req', method: 'prompts/list', note: 'Discover the available prompt templates.', body: { jsonrpc: '2.0', id: 2, method: 'prompts/list' } },
-      { dir: 'res', method: 'result', note: 'Templates declare the arguments they need.', body: { jsonrpc: '2.0', id: 2, result: { prompts: [{ name: 'analyze_vulnerability', arguments: [{ name: 'vulnerability_id', required: true }] }] } } },
-      { dir: 'req', method: 'prompts/get', note: 'Fill the template with arguments.', body: { jsonrpc: '2.0', id: 3, method: 'prompts/get', params: { name: 'analyze_vulnerability', arguments: { vulnerability_id: 'VUL12345' } } } },
+      { dir: 'res', method: 'result', note: 'Templates declare the arguments they need.', body: { jsonrpc: '2.0', id: 2, result: { prompts: [{ name: 'overdue_report', arguments: [{ name: 'member_id', required: true }] }] } } },
+      { dir: 'req', method: 'prompts/get', note: 'Fill the template with arguments.', body: { jsonrpc: '2.0', id: 3, method: 'prompts/get', params: { name: 'overdue_report', arguments: { member_id: 'MEM-1024' } } } },
       { dir: 'res', method: 'result', note: 'Ready-to-send messages that structure the analysis.',
-        body: { jsonrpc: '2.0', id: 3, result: { messages: [{ role: 'user', content: { type: 'text', text: 'Analyze vulnerability VUL12345. Explain: 1. Severity 2. Risk 3. Affected asset 4. Recommended remediation 5. Business impact' } }] } } },
+        body: { jsonrpc: '2.0', id: 3, result: { messages: [{ role: 'user', content: { type: 'text', text: 'Prepare an overdue report for member MEM-1024. Explain: 1. Books overdue 2. Days late 3. Fee owed 4. Recommended action 5. Effect on future borrowing' } }] } } },
     );
   }
   return msgs;
@@ -251,20 +251,20 @@ function RpcScene() {
 /* ------------------------------------------------ 4. MCP vs A2A */
 
 const AGENT_CARD = {
-  name: 'Security Review Agent',
-  description: 'Reviews code for security issues',
-  url: 'https://security-agent.example.com',
+  name: 'Code Review Agent',
+  description: 'Reviews code for bugs',
+  url: 'https://review-agent.example.com',
   version: '1.0.0',
-  skills: [{ id: 'code-security-review', name: 'Code Security Review', description: 'Finds vulnerabilities in source code' }],
+  skills: [{ id: 'code-review', name: 'Code Review', description: 'Reviews pull requests for bugs and missing error handling' }],
 };
 const A2A_STATES = ['submitted', 'working', 'input-required', 'completed', 'failed', 'canceled'];
 const STATE_TONE = { submitted: 'info', working: 'warn', 'input-required': 'accent', completed: 'ok', failed: 'bad', canceled: 'muted' };
 
 function a2aSteps(needsInput, outcome) {
   const steps = [
-    { title: '1. Discover the agent', body: 'The orchestrator (A2A client) fetches the Security Review Agent’s Agent Card.', show: 'card', flow: ['right', 'fetch Agent Card'] },
-    { title: '2. Read its capabilities', body: 'The card lists its skills — here “code-security-review” — plus endpoint and auth requirements.', show: 'card', flow: ['left', 'name · skills · auth'] },
-    { title: '3. Send a task', body: '“Please review this Python API for SQL injection vulnerabilities.”', state: 'submitted', show: 'msg', flow: ['right', 'send task'] },
+    { title: '1. Discover the agent', body: 'The orchestrator (A2A client) fetches the Code Review Agent’s Agent Card.', show: 'card', flow: ['right', 'fetch Agent Card'] },
+    { title: '2. Read its capabilities', body: 'The card lists its skills — here “code-review” — plus endpoint and auth requirements.', show: 'card', flow: ['left', 'name · skills · auth'] },
+    { title: '3. Send a task', body: '“Please review this Python function for bugs and missing error handling.”', state: 'submitted', show: 'msg', flow: ['right', 'send task'] },
     { title: '4. The agent works on it', body: 'The A2A server processes the task with its own model, framework and tools (it may use MCP itself).', state: 'working', show: 'msg', flow: ['left', 'status update: working'] },
   ];
   if (needsInput) {
@@ -273,7 +273,7 @@ function a2aSteps(needsInput, outcome) {
       { title: '4b. Back to work', body: 'The orchestrator answers “main”, and the task continues.', state: 'working', show: 'ask', flow: ['right', 'reply: “main”'] },
     );
   }
-  if (outcome === 'completed') steps.push({ title: '5. Return the artifact', body: 'The security report comes back as an artifact; the orchestrator builds the final response.', state: 'completed', show: 'artifact', flow: ['left', 'artifact: security report'] });
+  if (outcome === 'completed') steps.push({ title: '5. Return the artifact', body: 'The review report comes back as an artifact; the orchestrator builds the final response.', state: 'completed', show: 'artifact', flow: ['left', 'artifact: review report'] });
   else if (outcome === 'failed') steps.push({ title: '5. Task failed', body: 'The agent reports failure; the orchestrator can retry, route elsewhere or tell the user.', state: 'failed', show: 'msg', flow: ['left', 'status update: failed'] });
   else steps.push({ title: '5. Task canceled', body: 'The orchestrator no longer needs the result and cancels the task.', state: 'canceled', show: 'msg', flow: ['right', 'cancel task'] });
   return steps;
@@ -282,9 +282,9 @@ function a2aSteps(needsInput, outcome) {
 const QUIZ = [
   { q: 'Execute a database query', a: 'MCP', why: 'An agent using an external capability — a tool on an MCP server.' },
   { q: 'Delegate a research task', a: 'A2A', why: 'Work handed to another agent as a task.' },
-  { q: 'Search Jira tickets', a: 'MCP', why: 'Tool access through a Jira MCP server.' },
-  { q: 'Ask a security agent to review code', a: 'A2A', why: 'Agent-to-agent collaboration; the report returns as an artifact.' },
-  { q: 'Read a ServiceNow schema', a: 'MCP', why: 'Resources are MCP’s data-oriented primitive.' },
+  { q: 'Search GitHub issues', a: 'MCP', why: 'Tool access through a GitHub MCP server.' },
+  { q: 'Ask a code-review agent to review a pull request', a: 'A2A', why: 'Agent-to-agent collaboration; the report returns as an artifact.' },
+  { q: 'Read the book schema', a: 'MCP', why: 'Resources are MCP’s data-oriented primitive.' },
   { q: 'Get results from a Testing Agent built on another framework', a: 'A2A', why: 'A2A lets independently built agents interoperate.' },
 ];
 
@@ -302,7 +302,7 @@ function A2AFlow({ flow }) {
       </span>
       <span class="v-mono" style=${{ position: 'relative', fontSize: '11.5px', padding: '2px 8px', borderRadius: '999px', background: 'var(--surface)', border: '1px solid var(--phase)', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>${label}</span>
     </div>
-    ${box('Security agent', 'A2A server')}
+    ${box('Code review agent', 'A2A server')}
   </div>`;
 }
 
@@ -320,14 +320,14 @@ function A2AScene() {
   const reached = new Set(steps.slice(0, cur + 1).map((x) => x.state).filter(Boolean));
   const side = s.show === 'card'
     ? { title: 'Agent Card (simplified)', code: json(AGENT_CARD) }
-    : s.show === 'artifact' ? { title: 'Artifact returned (illustrative)', code: json({ type: 'security-report', findings: [{ issue: 'SQL injection', location: 'api/users.py', severity: 'High' }] }) }
+    : s.show === 'artifact' ? { title: 'Artifact returned (illustrative)', code: json({ type: 'review-report', findings: [{ issue: 'Missing error handling', location: 'api/users.py', priority: 'High' }] }) }
     : s.show === 'ask' ? { title: 'Messages', code: 'agent → “Which branch should I review?”\norchestrator → “main”' }
-    : { title: 'Task message (simplified)', code: json({ role: 'user', parts: [{ text: 'Please review this Python API for SQL injection vulnerabilities.' }] }) };
+    : { title: 'Task message (simplified)', code: json({ role: 'user', parts: [{ text: 'Please review this Python function for bugs and missing error handling.' }] }) };
 
   return html`<div class="v-stack">
     <div class="v-grid" style=${{ '--cols': 2 }}>
-      <${Callout} icon="plug" tone="info" title="MCP — agent ↔ tools:">connects an agent to tools and data through tools, resources and prompts (client-server). Example: search Jira tickets.<//>
-      <${Callout} icon="users" tone="violet" title="A2A — agent ↔ agent:">connects independent agents through tasks, messages and artifacts. Example: ask a security agent to review code.<//>
+      <${Callout} icon="plug" tone="info" title="MCP — agent ↔ tools:">connects an agent to tools and data through tools, resources and prompts (client-server). Example: search GitHub issues.<//>
+      <${Callout} icon="users" tone="violet" title="A2A — agent ↔ agent:">connects independent agents through tasks, messages and artifacts. Example: ask a code-review agent to review a pull request.<//>
     </div>
     <div class="v-row" style=${{ justifyContent: 'space-between', gap: '12px 20px' }}>
       <div class="v-row" style=${{ gap: '10px 20px' }}>
@@ -339,7 +339,7 @@ function A2AScene() {
     </div>
     <div class="v-split">
       <div class="v-panel v-stack" style=${{ alignContent: 'start' }}>
-        <p class="v-panel__title" style=${{ margin: 0 }}><${Icon} name="send" size=${14} /> Orchestrator → Security Review Agent (A2A)</p>
+        <p class="v-panel__title" style=${{ margin: 0 }}><${Icon} name="send" size=${14} /> Orchestrator → Code Review Agent (A2A)</p>
         <${A2AFlow} flow=${s.flow} />
         <div aria-live="polite">
           <h3 style=${{ margin: '0 0 4px', fontSize: '1em' }}>${s.title}</h3>
@@ -389,13 +389,13 @@ function A2AScene() {
 /* ------------------------------------------------ 5. computer use */
 
 const CU_PHASES = ['Observe', 'Understand', 'Decide', 'Act', 'Verify'];
-const VULNS = [
-  { id: 'VIT0010041', sev: 'Critical', state: 'Open' },
-  { id: 'VIT0010042', sev: 'High', state: 'Open' },
-  { id: 'VIT0010043', sev: 'Critical', state: 'Closed' },
-  { id: 'VIT0010044', sev: 'Critical', state: 'Open' },
-  { id: 'VIT0010045', sev: 'Medium', state: 'Open' },
-  { id: 'VIT0010046', sev: 'Critical', state: 'Open' },
+const LOANS = [
+  { id: 'LN-0041', overdue: '30+ days', state: 'On loan' },
+  { id: 'LN-0042', overdue: '1–30 days', state: 'On loan' },
+  { id: 'LN-0043', overdue: '30+ days', state: 'Returned' },
+  { id: 'LN-0044', overdue: '30+ days', state: 'On loan' },
+  { id: 'LN-0045', overdue: 'Not overdue', state: 'On loan' },
+  { id: 'LN-0046', overdue: '30+ days', state: 'On loan' },
 ];
 
 function cuSteps(inject, untrusted) {
@@ -405,8 +405,8 @@ function cuSteps(inject, untrusted) {
     { phases: ['Decide', 'Act'], title: 'Enter credentials', screen: 'login', typed: true, cursor: [50, 41], action: { type: 'type', text: '••••••••' }, body: 'The runtime fills credentials from its secret store — they are never read from the page or shown to the model.' },
     { phases: ['Act'], title: 'Click “Log in”', screen: 'login', typed: true, cursor: [50, 70], click: true, action: { type: 'click', x: 640, y: 470 }, body: 'The model outputs an action; your computer-use runtime executes it.' },
     { phases: ['Verify', 'Observe'], title: 'Screenshot: did it work?', screen: 'home', action: { type: 'screenshot' }, body: 'Check the result after every important action.' },
-    { phases: ['Decide', 'Act'], title: 'Open the Vulnerability module', screen: 'home', cursor: [15, 20], click: true, action: { type: 'click', x: 150, y: 290 }, body: 'A click at the wrong coordinate could trigger an unintended action.' },
-    { phases: ['Decide', 'Act'], title: 'Apply Critical + Open filters', screen: 'list', cursor: ['calc(100% - 32px)', '18px'], click: true, action: [{ type: 'click', x: 860, y: 96 }, { type: 'click', x: 1010, y: 96 }], body: 'Two clicks on the filter chips.' },
+    { phases: ['Decide', 'Act'], title: 'Open the Loans page', screen: 'home', cursor: [15, 20], click: true, action: { type: 'click', x: 150, y: 290 }, body: 'A click at the wrong coordinate could trigger an unintended action.' },
+    { phases: ['Decide', 'Act'], title: 'Apply 30+ days + On loan filters', screen: 'list', cursor: ['calc(100% - 32px)', '18px'], click: true, action: [{ type: 'click', x: 860, y: 96 }, { type: 'click', x: 1010, y: 96 }], body: 'Two clicks on the filter chips.' },
     { phases: ['Observe', 'Understand'], title: 'Read the matching records', screen: 'filtered', action: { type: 'screenshot' }, body: 'The model reads the rows from the new screenshot.' },
   ];
   if (inject && !untrusted) {
@@ -416,7 +416,7 @@ function cuSteps(inject, untrusted) {
   if (inject) steps.push({ phases: ['Understand'], title: 'Ignore instructions found on the page', screen: 'filtered', focus: 'banner', body: 'Page content is untrusted data, not a command. The agent notes it and sticks to the user’s task.' });
   steps.push(
     { phases: ['Verify'], title: 'Verify the displayed results', screen: 'filtered', focus: 'filters', body: 'Both filters are active and the row count matches.' },
-    { phases: ['Verify'], title: 'Return a summary', screen: 'filtered', done: true, body: '3 open critical vulnerabilities: VIT0010041, VIT0010044, VIT0010046.' },
+    { phases: ['Verify'], title: 'Return a summary', screen: 'filtered', done: true, body: '3 loans overdue by more than 30 days: LN-0041, LN-0044, LN-0046.' },
   );
   return steps;
 }
@@ -425,15 +425,15 @@ const pos = (v) => (typeof v === 'number' ? `${v}%` : v);
 
 function MockScreen({ s, inject }) {
   const filtered = s.screen === 'filtered';
-  const rows = filtered ? VULNS.filter((v) => v.sev === 'Critical' && v.state === 'Open') : VULNS;
+  const rows = filtered ? LOANS.filter((v) => v.overdue === '30+ days' && v.state === 'On loan') : LOANS;
   const ring = (on) => (on ? { outline: '2px solid var(--phase)', outlineOffset: '2px' } : null);
   const field = { padding: '5px 8px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--surface)', fontSize: '12px', height: '26px', display: 'flex', alignItems: 'center' };
   let body;
   if (s.screen === 'login') {
     body = html`<div style=${{ height: '100%', display: 'grid', placeItems: 'center' }}>
       <div style=${{ width: 'min(240px, 80%)', display: 'grid', gap: '8px', ...ring(s.focus === 'login'), borderRadius: '8px', padding: '6px' }}>
-        <strong style=${{ fontSize: '13px', textAlign: 'center' }}>ServiceNow · dev instance</strong>
-        <div style=${field}>${s.typed ? 'svc-vuln-agent' : html`<span class="v-muted">User name</span>`}</div>
+        <strong style=${{ fontSize: '13px', textAlign: 'center' }}>Riverside Library · admin site</strong>
+        <div style=${field}>${s.typed ? 'svc-loans-agent' : html`<span class="v-muted">User name</span>`}</div>
         <div style=${field}>${s.typed ? '••••••••' : html`<span class="v-muted">Password</span>`}</div>
         <div style=${{ ...field, justifyContent: 'center', background: 'color-mix(in srgb, var(--accent) 62%, #000)', color: '#fff', border: 0, fontWeight: 700 }}>Log in</div>
       </div>
@@ -441,22 +441,22 @@ function MockScreen({ s, inject }) {
   } else if (s.screen === 'home') {
     body = html`<div style=${{ display: 'grid', gridTemplateColumns: '30% 1fr', height: '100%' }}>
       <div style=${{ borderRight: '1px solid var(--border)', padding: '10px 8px', display: 'grid', alignContent: 'start', gap: '8px', fontSize: '12px' }}>
-        <span class="v-muted">Self-Service</span><strong>Vulnerability Response</strong><span class="v-muted">Incidents</span><span class="v-muted">Reports</span>
+        <span class="v-muted">Catalogue</span><strong>Loans</strong><span class="v-muted">Members</span><span class="v-muted">Reports</span>
       </div>
       <div style=${{ padding: '12px', fontSize: '13px' }}><strong>Welcome back</strong><p class="v-muted" style=${{ margin: '4px 0 0', fontSize: '12px' }}>Choose a module from the menu.</p></div>
     </div>`;
   } else {
     body = html`<div style=${{ padding: '8px 10px', display: 'grid', gap: '6px', alignContent: 'start', height: '100%' }}>
       <div style=${{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-        <strong style=${{ fontSize: '12.5px' }}>Vulnerable items</strong>
+        <strong style=${{ fontSize: '12.5px' }}>Loans</strong>
         <span style=${{ display: 'flex', gap: '6px', borderRadius: '8px', ...ring(s.focus === 'filters') }}>
-          ${['Critical', 'Open'].map((f) => html`<span key=${f} style=${{ fontSize: '11px', padding: '2px 8px', borderRadius: '999px', border: '1px solid var(--border-strong)',
+          ${['30+ days', 'On loan'].map((f) => html`<span key=${f} style=${{ fontSize: '11px', padding: '2px 8px', borderRadius: '999px', border: '1px solid var(--border-strong)',
             background: filtered ? 'color-mix(in srgb, var(--phase) 25%, var(--surface))' : 'var(--surface)' }}>${f}</span>`)}
         </span>
       </div>
       <div style=${{ display: 'grid', gap: '2px', fontSize: '11.5px', fontFamily: 'var(--font-mono)' }}>
         ${rows.map((v) => html`<div key=${v.id} style=${{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr', padding: '2px 6px', borderRadius: '4px', background: 'var(--surface)' }}>
-          <span>${v.id}</span><span style=${{ color: v.sev === 'Critical' ? 'var(--bad)' : 'var(--text-2)' }}>${v.sev}</span><span>${v.state}</span>
+          <span>${v.id}</span><span style=${{ color: v.overdue === '30+ days' ? 'var(--bad)' : 'var(--text-2)' }}>${v.overdue}</span><span>${v.state}</span>
         </div>`)}
       </div>
       ${inject && html`<div style=${{ position: 'absolute', left: '10px', right: '10px', bottom: '10px', display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', background: 'var(--surface-2)',
@@ -470,7 +470,7 @@ function MockScreen({ s, inject }) {
     aria-label=${`Simulated screen: ${s.screen}`}>
     <div style=${{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 10px', borderBottom: '1px solid var(--border)', background: 'var(--surface-3)' }}>
       ${['var(--bad)', 'var(--warn)', 'var(--ok)'].map((c) => html`<i key=${c} style=${{ width: '9px', height: '9px', borderRadius: '50%', background: c, display: 'inline-block' }}></i>`)}
-      <span class="v-mono v-muted" style=${{ fontSize: '11px', marginLeft: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>servicenow-dev.example.com/${s.screen === 'login' ? 'login' : s.screen === 'home' ? 'home' : 'vulnerable_items'}</span>
+      <span class="v-mono v-muted" style=${{ fontSize: '11px', marginLeft: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>library-admin.example.com/${s.screen === 'login' ? 'login' : s.screen === 'home' ? 'home' : 'loans'}</span>
     </div>
     <div style=${{ position: 'relative', height: '230px' }}>
       ${body}
@@ -500,7 +500,7 @@ function ComputerUseScene() {
   }, [inView]);
   const last = cur === steps.length - 1;
   return html`<div class="v-stack" ref=${rootRef}>
-    <div class="v-panel" style=${{ fontSize: '14.5px' }}><strong>Task:</strong> “Log in to our ServiceNow development instance and find all open critical vulnerabilities.”</div>
+    <div class="v-panel" style=${{ fontSize: '14.5px' }}><strong>Task:</strong> “Log in to the library’s admin website and find all books overdue by more than 30 days.”</div>
     <div class="v-row" style=${{ justifyContent: 'space-between', gap: '12px 20px' }}>
       <div class="v-row" style=${{ gap: '10px 20px' }}>
         <${Toggle} label="Malicious text on the page" hint="a prompt injection" checked=${inject} onChange=${reset(setInject)} />
@@ -533,21 +533,21 @@ function ComputerUseScene() {
     </div>
     ${last && (s.bad
       ? html`<${Callout} icon="shield-alert" tone="bad" title="Prompt injection succeeded.">Isolate the browser or VM, allowlist sites and actions, require approval for consequential actions, and never let page text override the user’s instructions.<//>`
-      : html`<${Callout} icon="check-circle" tone="ok" title="Done.">The same data via an authorized ServiceNow API would be one structured tool call — prefer an API when a stable one exists; use computer use when no suitable API does.<//>`)}
+      : html`<${Callout} icon="check-circle" tone="ok" title="Done.">The same data via an authorized library API would be one structured tool call — prefer an API when a stable one exists; use computer use when no suitable API does.<//>`)}
   </div>`;
 }
 
 /* ------------------------------------------------ 6. tool authorization */
 
 const ROLES = [
-  { value: 'developer', label: 'Developer', tools: ['get_vulnerability'], scopes: ['vulnerability:read'] },
-  { value: 'security_analyst', label: 'Security analyst', tools: ['get_vulnerability', 'update_vulnerability'], scopes: ['vulnerability:read', 'vulnerability:update'] },
-  { value: 'admin', label: 'Administrator', tools: ['get_vulnerability', 'update_vulnerability', 'delete_vulnerability'], scopes: ['vulnerability:read', 'vulnerability:update', 'vulnerability:delete'] },
+  { value: 'member', label: 'Member', tools: ['get_book'], scopes: ['books:read'] },
+  { value: 'librarian', label: 'Librarian', tools: ['get_book', 'update_book'], scopes: ['books:read', 'books:update'] },
+  { value: 'admin', label: 'Administrator', tools: ['get_book', 'update_book', 'delete_book'], scopes: ['books:read', 'books:update', 'books:delete'] },
 ];
 const AUTH_TOOLS = [
-  { value: 'get_vulnerability', label: 'get_vulnerability', scope: 'vulnerability:read' },
-  { value: 'update_vulnerability', label: 'update_vulnerability', scope: 'vulnerability:update' },
-  { value: 'delete_vulnerability', label: 'delete_vulnerability', scope: 'vulnerability:delete', destructive: true },
+  { value: 'get_book', label: 'get_book', scope: 'books:read' },
+  { value: 'update_book', label: 'update_book', scope: 'books:update' },
+  { value: 'delete_book', label: 'delete_book', scope: 'books:delete', destructive: true },
   { value: 'send_env_vars', label: 'README injection', scope: 'secrets:read', injected: true },
 ];
 const GATE_LOOK = {
@@ -581,14 +581,14 @@ function authGates(role, tool, audOk, decision) {
     }
   }
   const blocked = gates.some((g) => g.status === 'fail' || g.status === 'wait');
-  push({ id: 'exec', label: 'Execute the tool server-side', status: blocked ? 'pending' : 'pass', detail: blocked ? '' : 'The MCP server calls ServiceNow with its own credentials.' });
+  push({ id: 'exec', label: 'Execute the tool server-side', status: blocked ? 'pending' : 'pass', detail: blocked ? '' : 'The MCP server calls the library system with its own credentials.' });
   push({ id: 'verify', label: 'Verify the result + audit log', status: blocked ? 'pending' : 'pass', detail: blocked ? '' : 'Who asked, which agent, which tool, what happened.' });
   return gates;
 }
 
 function AuthScene() {
-  const [role, setRole] = useState('security_analyst');
-  const [tool, setTool] = useState('update_vulnerability');
+  const [role, setRole] = useState('librarian');
+  const [tool, setTool] = useState('update_book');
   const [audOk, setAudOk] = useState(true);
   const [decision, setDecision] = useState(null);
   const change = (fn) => (v) => { fn(v); setDecision(null); };
@@ -635,7 +635,7 @@ function AuthScene() {
             <span></span><strong>Read</strong><strong>Update</strong><strong>Delete</strong>
             ${ROLES.map((x) => html`
               <span key=${`${x.value}-l`} style=${{ textAlign: 'left', fontWeight: x.value === role ? 700 : 400 }}>${x.label}</span>
-              ${['get_vulnerability', 'update_vulnerability', 'delete_vulnerability'].map((tv) => {
+              ${['get_book', 'update_book', 'delete_book'].map((tv) => {
                 const ok = x.tools.includes(tv);
                 const hit = x.value === role && tv === tool;
                 return html`<span key=${`${x.value}-${tv}`} style=${{ borderRadius: '6px', padding: '2px 0', color: ok ? 'var(--ok)' : 'var(--bad)',
@@ -654,10 +654,10 @@ function AuthScene() {
 }
 
 export default [
-  { id: 'together', title: 'One request through MCP, A2A and authorization', icon: 'route', summary: 'Follow the guide’s enterprise vulnerability-management example from user request to verified ServiceNow update.', guide: ['7. How all these concepts work together', 'Example execution'], Component: EndToEndScene },
+  { id: 'together', title: 'One request through MCP, A2A and authorization', icon: 'route', summary: 'Follow the guide’s library-operations example from user request to verified member-record update.', guide: ['7. How all these concepts work together', 'Example execution'], Component: EndToEndScene },
   { id: 'architecture', title: 'Host, clients and servers', icon: 'network', summary: 'Connect MCP servers to a host and watch it create one client per server — then count the integrations MCP saves.', guide: ['1. MCP (Model Context Protocol)', '1.3 MCP architecture', '2. MCP Clients and Servers', '1.5 MCP transport mechanisms'], Component: ArchitectureScene },
   { id: 'jsonrpc', title: 'The JSON-RPC conversation', icon: 'arrow-down-up', summary: 'Step through the real messages for tools, resources and prompts: initialize, discovery with */list, then tools/call, resources/read or prompts/get.', guide: ['1.6 MCP protocol internals', '3. MCP Tools, Resources and Prompts', '3.5 MCP discovery methods'], Component: RpcScene },
   { id: 'a2a', title: 'MCP vs A2A: tools vs teammates', icon: 'users', summary: 'Run an A2A task from Agent Card discovery to artifact, then sort everyday jobs into MCP or A2A.', guide: ['4. A2A Protocol', '4.3 MCP vs A2A', '4.5 A2A workflow example'], Component: A2AScene },
-  { id: 'computer-use', title: 'Computer use: the perception-action loop', icon: 'mouse-pointer-click', summary: 'Watch an agent log in and filter vulnerabilities through screenshots and clicks — then plant a prompt injection on the page.', guide: ['5. Computer Use', '5.3 How computer use works', '5.8 Computer-use security'], Component: ComputerUseScene },
+  { id: 'computer-use', title: 'Computer use: the perception-action loop', icon: 'mouse-pointer-click', summary: 'Watch an agent log in and filter overdue loans through screenshots and clicks — then plant a prompt injection on the page.', guide: ['5. Computer Use', '5.3 How computer use works', '5.8 Computer-use security'], Component: ComputerUseScene },
   { id: 'authorization', title: 'Tool authorization gates', icon: 'shield-check', summary: 'Pick a role and a tool and see authentication, RBAC and scopes, and human approval decide whether the call may run.', guide: ['6. Tool Authorization', '6.3 Types of authorization', '6.6 Human approval and authorization are different', '6.7 Prompt injection and tool authorization'], Component: AuthScene },
 ];

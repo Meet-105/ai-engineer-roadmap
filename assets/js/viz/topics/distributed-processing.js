@@ -598,14 +598,14 @@ function AsyncScene() {
 /* ------------------------------------------------ 5. multi-tenancy */
 
 const TENANTS = [
-  { id: 'A', key: 'tenant_A', name: 'Northwind Labs', color: PALETTE[0], model: 'GPT model', budget: '1M tokens / month' },
+  { id: 'A', key: 'tenant_A', name: 'Bluebird Co.', color: PALETTE[0], model: 'GPT model', budget: '1M tokens / month' },
   { id: 'B', key: 'tenant_B', name: 'Acme Technologies', color: PALETTE[1], model: 'Claude model', budget: '2M tokens / month' },
   { id: 'C', key: 'tenant_C', name: 'Global Solutions', color: PALETTE[2], model: 'Self-hosted model', budget: '500K tokens / month' },
 ];
 const T_DOCS = [
   { id: 'a1', tenant: 'A', title: 'HR leave policy' },
   { id: 'a2', tenant: 'A', title: 'Employee handbook' },
-  { id: 'a3', tenant: 'A', title: 'Security runbook' },
+  { id: 'a3', tenant: 'A', title: 'IT security policy' },
   { id: 'b1', tenant: 'B', title: 'Customer records' },
   { id: 'b2', tenant: 'B', title: 'Product manual' },
   { id: 'b3', tenant: 'B', title: 'Q3 financial report' },
@@ -616,7 +616,7 @@ const T_DOCS = [
 const T_QUERIES = [
   { value: 'leave', label: 'What is our leave policy?', rel: { a1: 0.91, a2: 0.78, c1: 0.62, c3: 0.41, c2: 0.38, b2: 0.24, b1: 0.2, a3: 0.18, b3: 0.12 } },
   { value: 'finance', label: 'Summarize the latest financial report', rel: { b3: 0.93, c3: 0.57, b1: 0.52, a2: 0.31, c2: 0.22, b2: 0.2, a1: 0.14, c1: 0.12, a3: 0.1 } },
-  { value: 'security', label: 'How do we handle security incidents?', rel: { a3: 0.92, c2: 0.58, b2: 0.46, a2: 0.4, b1: 0.25, c1: 0.24, b3: 0.13, a1: 0.12, c3: 0.1 } },
+  { value: 'laptop', label: 'What do I do if my laptop is stolen?', rel: { a3: 0.92, c2: 0.58, b2: 0.46, a2: 0.4, b1: 0.25, c1: 0.24, b3: 0.13, a1: 0.12, c3: 0.1 } },
 ];
 const PATTERNS = [
   { value: 'shared', label: 'Shared tables + tenant_id', pros: 'Lowest infrastructure cost · easier maintenance', cons: 'Requires strict tenant filtering and authorization' },
@@ -732,8 +732,8 @@ const NEEDS = [
 ];
 const NEED_PRESETS = [
   { label: 'HR policy assistant', needs: ['latest', 'cite', 'changing'] },
-  { label: 'ServiceNow vulnerability categorization', needs: ['classify', 'json'] },
-  { label: 'ServiceNow AI Vulnerability Assistant', needs: ['latest', 'changing', 'classify', 'style'] },
+  { label: 'Support ticket categorization', needs: ['classify', 'json'] },
+  { label: 'Store support assistant', needs: ['latest', 'changing', 'classify', 'style'] },
 ];
 const DECISION_NODES = [
   { id: 'kb', x: 100, y: 52, w: 170, label: 'Knowledge base', sub: 'PDFs · docs · DBs', icon: 'book-open', tone: 'info' },

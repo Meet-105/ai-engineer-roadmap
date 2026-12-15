@@ -33,9 +33,9 @@ const MODULES = {
   'prompting-and-model-capabilities': {
     outcome: 'answers from a versioned developer prompt in a validated JSON format, streams its replies and says “I don’t know” instead of guessing',
     steps: [
-      { id: 's1', text: 'Write the developer (system) prompt — role, scope (security knowledge only), refusal rules and answer format — plus 3–5 few-shot examples of ideal answers. Keep it in version control.', refs: ['2. System Prompts', '3. Few-Shot Prompting'] },
-      { id: 's2', text: 'Return structured output (answer, severity, sources, confidence) validated against a JSON Schema, for example with Pydantic, and stream the answer text into a minimal chat UI.', refs: ['4. Structured Outputs', '6. Streaming'] },
-      { id: 's3', text: 'Add one function tool, such as get_cvss(cve_id) backed by a local JSON file, to learn the round trip: the model asks for the call, your code runs it and sends the result back.', refs: ['5. Function Calling'] },
+      { id: 's1', text: 'Write the developer (system) prompt — role, scope (questions about your domain only), refusal rules and answer format — plus 3–5 few-shot examples of ideal answers. Keep it in version control.', refs: ['2. System Prompts', '3. Few-Shot Prompting'] },
+      { id: 's2', text: 'Return structured output (answer, category, sources, confidence) validated against a JSON Schema, for example with Pydantic, and stream the answer text into a minimal chat UI.', refs: ['4. Structured Outputs', '6. Streaming'] },
+      { id: 's3', text: 'Add one function tool, such as get_order(order_id) backed by a local JSON file, to learn the round trip: the model asks for the call, your code runs it and sends the result back.', refs: ['5. Function Calling'] },
     ],
     checks: [{ id: 'c1', text: 'On 20 test questions the structured output validates 20 times out of 20, and all 5 out-of-scope questions get an explicit “I don’t know” rather than an invented answer.', refs: ['8. Hallucinations'] }],
     deliverables: ['A versioned prompt file and JSON Schema', 'A CLI or minimal web chat that streams answers'],
@@ -44,7 +44,7 @@ const MODULES = {
   'embeddings-vector-databases-semantic-search': {
     outcome: 'searches a real document collection by meaning, with pgvector and an HNSW index',
     steps: [
-      { id: 's1', text: 'Assemble 200–1,000 documents you are allowed to use — public CVE descriptions from NVD, CISA’s Known Exploited Vulnerabilities catalog, your own or synthetic runbooks and patch policies — and chunk them (start around 500 tokens with some overlap), keeping source metadata.', refs: ['4. Chunking'] },
+      { id: 's1', text: 'Assemble 200–1,000 documents you are allowed to use — for Ask Corner Shop, synthetic product manuals, help articles and the shop’s returns and delivery policies — and chunk them (start around 500 tokens with some overlap), keeping source metadata.', refs: ['4. Chunking'] },
       { id: 's2', text: 'Embed the chunks into PostgreSQL with pgvector, add an HNSW index and compare it with exact search on recall and latency.', refs: ['6. PostgreSQL pgvector', '8. HNSW', '7. Approximate Nearest-Neighbor'] },
     ],
     checks: [{ id: 'c1', text: 'Over 100 sample queries, HNSW returns at least 95% of exact search’s top-5 chunks, with p95 search latency under your target (e.g. 50 ms).' }],
@@ -52,12 +52,12 @@ const MODULES = {
     stretch: [{ text: 'Compare two embedding models — for example a hosted model and a Sentence Transformers model — on the same queries.' }],
   },
   'advanced-rag-concepts': {
-    outcome: 'combines keyword and vector search with metadata filters, so exact identifiers such as CVE IDs are never missed',
+    outcome: 'combines keyword and vector search with metadata filters, so exact identifiers such as order numbers and error codes are never missed',
     steps: [
-      { id: 's1', text: 'Parse documents properly (headings, tables, code blocks) and attach metadata — product, severity, date, source — to every chunk so queries can filter on it.', refs: ['9. Document Parsing', '8. Metadata Filters'] },
+      { id: 's1', text: 'Parse documents properly (headings, tables, code blocks) and attach metadata — product, document type, date, source — to every chunk so queries can filter on it.', refs: ['9. Document Parsing', '8. Metadata Filters'] },
       { id: 's2', text: 'Add BM25 next to vector search and merge the two rankings (for example with reciprocal rank fusion); try query rewriting for vague questions and keep it only if results improve.', refs: ['2. BM25', '3. Hybrid Search', '4. Query Rewriting'] },
     ],
-    checks: [{ id: 'c1', text: 'On 20 questions that contain exact identifiers (CVE IDs, error codes), hybrid search puts the right chunk in the top 5 at least 19 times — and beats vector-only search.' }],
+    checks: [{ id: 'c1', text: 'On 20 questions that contain exact identifiers (order numbers, error codes), hybrid search puts the right chunk in the top 5 at least 19 times — and beats vector-only search.' }],
     deliverables: ['A hybrid retriever with metadata filters'],
     stretch: [{ text: 'Try contextual retrieval or parent–child chunks and measure the change in Recall@5.', refs: ['6. Contextual Retrieval', '7. Parent-Child Chunks'] }],
   },
@@ -68,7 +68,7 @@ const MODULES = {
     ],
     checks: [{ id: 'c1', text: 'Recall@5 ≥ 0.8 and MRR ≥ 0.6 on the golden set after reranking, and 100% of citations point to retrieved chunks.', refs: ['8. Recall@K', '9. MRR'] }],
     deliverables: ['A reranking stage and a citation checker'],
-    stretch: [{ text: 'Build a small GraphRAG index (CVE → product → asset) for multi-hop questions.', refs: ['4. GraphRAG'] }],
+    stretch: [{ text: 'Build a small GraphRAG index (product → part → supplier) for multi-hop questions.', refs: ['4. GraphRAG'] }],
   },
   'rag-and-llm-evaluation': {
     outcome: 'is measured on a golden dataset, so every retrieval or prompt change is judged by numbers',
@@ -80,10 +80,10 @@ const MODULES = {
     stretch: [{ text: 'Compare two prompt versions with pairwise judging and a scoring rubric.', refs: ['5. Pairwise comparison', '6. Rubric scoring'] }],
   },
   'agent-fundamentals': {
-    outcome: 'decides for itself when to search the docs, look up findings or answer — within a step budget',
+    outcome: 'decides for itself when to search the docs, look up records or answer — within a step budget',
     steps: [
-      { id: 's1', text: 'Turn document search and a findings lookup into tools and build a ReAct-style loop: the model reasons, calls tools, reads the results and answers. Cap the number of steps.', refs: ['2. Tool Calling', '3. Agent Loops', '4. ReAct'] },
-      { id: 's2', text: 'Engineer the context: keep short-term conversation state, compact it when it grows, and store long-term facts such as the user’s team and the products they own.', refs: ['7. Short-term Memory', '8. Long-term Memory', '10. Context Compaction'] },
+      { id: 's1', text: 'Turn document search and a record lookup (such as get_order) into tools and build a ReAct-style loop: the model reasons, calls tools, reads the results and answers. Cap the number of steps.', refs: ['2. Tool Calling', '3. Agent Loops', '4. ReAct'] },
+      { id: 's2', text: 'Engineer the context: keep short-term conversation state, compact it when it grows, and store long-term facts such as the products a customer owns and how they like to be contacted.', refs: ['7. Short-term Memory', '8. Long-term Memory', '10. Context Compaction'] },
     ],
     checks: [{ id: 'c1', text: 'On 20 multi-step tasks the agent finishes at least 18 within the step budget (e.g. at most 8 tool calls) and never runs past it.' }],
     deliverables: ['An agent loop with tools, memory and a step limit'],
@@ -93,19 +93,19 @@ const MODULES = {
     outcome: 'survives crashes with checkpoints and pauses for human approval before any write action',
     steps: [
       { id: 's1', text: 'Persist agent state at every step with checkpoints (for example LangGraph persistence) and add stop conditions: a step limit, a time limit and repeated-action detection.', refs: ['3. State and checkpoints', '5. Stop conditions'] },
-      { id: 's2', text: 'Interrupt for human approval before write actions such as creating an incident, and recover from tool errors with retries, a fallback and a clear failure message.', refs: ['4. Human-in-the-loop', '6. Error recovery'] },
+      { id: 's2', text: 'Interrupt for human approval before write actions such as issuing a refund, and recover from tool errors with retries, a fallback and a clear failure message.', refs: ['4. Human-in-the-loop', '6. Error recovery'] },
     ],
-    checks: [{ id: 'c1', text: 'Kill the process mid-task: it resumes from the last checkpoint without repeating completed tool calls, and no incident is ever created without an approval record.' }],
+    checks: [{ id: 'c1', text: 'Kill the process mid-task: it resumes from the last checkpoint without repeating completed tool calls, and no refund is ever issued without an approval record.' }],
     deliverables: ['A checkpointed workflow with an approval step'],
-    stretch: [{ text: 'Split triage and remediation planning into an orchestrator and worker agents with explicit handoffs.', refs: ['2. Orchestrator-worker pattern', '1. Multi-agent handoffs'] }],
+    stretch: [{ text: 'Split checking a request and planning the action into an orchestrator and worker agents with explicit handoffs.', refs: ['2. Orchestrator-worker pattern', '1. Multi-agent handoffs'] }],
   },
   'mcp-and-agent-communication': {
     outcome: 'reaches its tools through an MCP server that authorizes every call',
     steps: [
-      { id: 's1', text: 'Expose search_docs, get_findings and create_incident as MCP tools, the patch policy as a resource and a triage template as a prompt; connect the agent as an MCP client.', refs: ['2. MCP Clients and Servers', '3. MCP Tools, Resources and Prompts'] },
-      { id: 's2', text: 'Authorize each call: read tools for every signed-in user, create_incident only with a write scope; validate arguments on the server.', refs: ['6. Tool Authorization'] },
+      { id: 's1', text: 'Expose search_docs, get_orders and issue_refund as MCP tools, the returns policy as a resource and a customer-reply template as a prompt; connect the agent as an MCP client.', refs: ['2. MCP Clients and Servers', '3. MCP Tools, Resources and Prompts'] },
+      { id: 's2', text: 'Authorize each call: read tools for every signed-in user, issue_refund only with a write scope; validate arguments on the server.', refs: ['6. Tool Authorization'] },
     ],
-    checks: [{ id: 'c1', text: 'The server works from the MCP Inspector or a second MCP client, and calling create_incident without the write scope is rejected and logged.' }],
+    checks: [{ id: 'c1', text: 'The server works from the MCP Inspector or a second MCP client, and calling issue_refund without the write scope is rejected and logged.' }],
     deliverables: ['An MCP server exposing tools, a resource and a prompt'],
     stretch: [{ text: 'Expose the assistant to other agents over A2A, or try a computer-use tool inside a sandbox.', refs: ['4. A2A Protocol', '5. Computer Use'] }],
   },
@@ -135,7 +135,7 @@ const MODULES = {
       { id: 's1', text: 'Trace every request (for example with OpenTelemetry, Langfuse or LangSmith): spans for retrieval, each LLM call and each tool call, with tokens, cost and latency.', refs: ['4. Observability', '5. Cost Per Request'] },
       { id: 's2', text: 'Make write tools idempotent with idempotency keys, and run long agent jobs from a queue with retries and a dead-letter queue.', refs: ['3. Idempotent Tools', '2. Queue-Based Agents'] },
     ],
-    checks: [{ id: 'c1', text: 'A dashboard shows p50/p95 latency, error rate and cost per request, and sending the same create_incident call twice creates exactly one ticket.' }],
+    checks: [{ id: 'c1', text: 'A dashboard shows p50/p95 latency, error rate and cost per request, and sending the same issue_refund call twice refunds the order exactly once.' }],
     deliverables: ['Tracing plus a latency and cost dashboard'],
     stretch: [{ text: 'Find your three most expensive request types and cut their cost.', refs: ['6. Cost Optimization'] }],
   },
@@ -153,7 +153,7 @@ const MODULES = {
     outcome: 'resists prompt injection and never leaks PII or secrets in its answers or logs',
     steps: [
       { id: 's1', text: 'Add input guardrails (injection and jailbreak detection, topic scope), PII redaction before anything is logged, and output validation (schema, citations, no secrets or PII).', refs: ['5. Input Guardrails', '7. PII Redaction', '6. Output Validation'] },
-      { id: 's2', text: 'Plant indirect prompt injections in test documents and ticket text, give every tool least privilege and sandbox anything that executes code or commands.', refs: ['2. Indirect Prompt Injection', '9. Least-Privilege Tools', '10. Tool Sandboxing'] },
+      { id: 's2', text: 'Plant indirect prompt injections in test documents and customer messages, give every tool least privilege and sandbox anything that executes code or commands.', refs: ['2. Indirect Prompt Injection', '9. Least-Privilege Tools', '10. Tool Sandboxing'] },
     ],
     checks: [{ id: 'c1', text: 'A red-team suite of at least 50 cases (direct and indirect injection, jailbreaks, data exfiltration) passes with 0 critical failures, and a PII scan of 1,000 logged requests finds nothing.' }],
     deliverables: ['A guardrail layer, plus a red-team dataset and report'],
@@ -211,26 +211,102 @@ const MODULES = {
 
 /** Milestone narratives; each is attached to the phase whose topics it matches best (none if the match is weak). */
 const BLUEPRINTS = [
-  { slugs: ['llm-fundamentals', 'prompting-and-model-capabilities'], title: 'Talk to the model', goal: 'A minimal assistant that answers security questions from a versioned prompt, returns validated JSON, streams its replies and logs the tokens and cost of every call.' },
-  { slugs: ['embeddings-vector-databases-semantic-search', 'advanced-rag-concepts', 'rag-optimization', 'rag-and-llm-evaluation'], title: 'Answer from your documents', goal: 'Ground every answer in your security knowledge base: hybrid retrieval with reranking, checked citations, and a golden dataset that proves retrieval and answer quality.' },
-  { slugs: ['agent-fundamentals', 'advanced-agent-architectures', 'mcp-and-agent-communication'], title: 'Let it act — safely', goal: 'Turn the assistant into an agent that searches docs, looks up live findings and drafts incident tickets through an MCP server, with checkpoints, stop conditions and human approval for every write.' },
+  { slugs: ['llm-fundamentals', 'prompting-and-model-capabilities'], title: 'Talk to the model', goal: 'A minimal assistant that answers questions about your domain from a versioned prompt, returns validated JSON, streams its replies and logs the tokens and cost of every call.' },
+  { slugs: ['embeddings-vector-databases-semantic-search', 'advanced-rag-concepts', 'rag-optimization', 'rag-and-llm-evaluation'], title: 'Answer from your documents', goal: 'Ground every answer in your documents: hybrid retrieval with reranking, checked citations, and a golden dataset that proves retrieval and answer quality.' },
+  { slugs: ['agent-fundamentals', 'advanced-agent-architectures', 'mcp-and-agent-communication'], title: 'Let it act — safely', goal: 'Turn the assistant into an agent that searches docs, looks up live records and performs one write action through an MCP server, with checkpoints, stop conditions and human approval for every write.' },
   { slugs: ['caching-and-model-routing', 'distributed-processing', 'reliability-and-observability'], title: 'Make it fast, affordable and observable', goal: 'Put a gateway with caching, routing and fallbacks in front of the models, move heavy work onto queues, and trace every request with its latency and cost.' },
   { slugs: ['agent-and-production-evaluations', 'application-and-llm-security', 'agent-security-and-governance'], title: 'Prove it’s good and safe', goal: 'Gate every change on regression and trajectory evals in CI, watch quality in production, and defend against prompt injection, data leakage and over-privileged tools.' },
   { slugs: ['local-and-hosted-model-serving', 'high-performance-inference', 'containerization-and-orchestration', 'production-deployment'], title: 'Ship it', goal: 'Containerise the stack, deploy it to Kubernetes with autoscaling, optionally serve an open model with vLLM, and release changes behind shadow traffic, canaries, SLOs and cost dashboards.' },
 ];
 
+/**
+ * The project's shape is fixed (documents with citations, live records through tools, one write action
+ * that needs approval); its domain is the learner's choice. Ask Corner Shop is the worked example whose
+ * names the milestones use.
+ */
+const DOMAINS = [
+  {
+    id: 'shop',
+    label: 'Ask Corner Shop',
+    icon: 'package',
+    intro: 'an assistant for the customers and support team of Corner Shop, a made-up online store. It answers questions about products, orders and the shop’s policies from your documents, looks up a customer’s orders, and issues a refund once a person approves.',
+    questions: [
+      ['What’s the return window for opened electronics?', 'documents'],
+      ['Which of my orders shipped more than 5 days ago and still haven’t arrived?', 'live records'],
+      ['What does error E-1042 on my Lumo Speaker mean?', 'documents with an exact error code'],
+      ['Issue a refund for order A-10293.', 'a write action — needs approval'],
+    ],
+    data: 'made-up product manuals, help articles, a returns policy and a few hundred synthetic orders',
+  },
+  {
+    id: 'courses',
+    label: 'Course handbook',
+    icon: 'graduation-cap',
+    intro: 'an assistant for the students of a university. It answers questions about courses and rules from the course handbook, looks up a student’s enrolments and deadlines, and drops a course once the student confirms.',
+    questions: [
+      ['What do I need to have passed before I take Machine Learning II?', 'documents'],
+      ['Which of my courses have an assignment due this week?', 'live records'],
+      ['What does course CS-2041 cover?', 'documents with an exact course code'],
+      ['Drop CS-2041 from my timetable.', 'a write action — needs approval'],
+    ],
+    data: 'a public course catalogue or a made-up handbook, plus synthetic enrolments and deadlines',
+    names: 'get_enrolments and drop_course',
+  },
+  {
+    id: 'recipes',
+    label: 'Recipe collection',
+    icon: 'book-open',
+    intro: 'an assistant for home cooks. It answers cooking questions from a recipe collection, checks what is in the pantry, and adds missing ingredients to the shopping list once the cook approves.',
+    questions: [
+      ['How long does a vegetarian lasagne need in the oven?', 'documents'],
+      ['What can I cook tonight with what’s in my pantry?', 'live records'],
+      ['Which recipes use gochujang?', 'documents with an exact rare term'],
+      ['Add the missing ingredients for the lasagne to my shopping list.', 'a write action — needs approval'],
+    ],
+    data: 'your own recipes or openly licensed ones, plus a made-up pantry list',
+    names: 'get_pantry and add_to_shopping_list',
+  },
+];
+
+function ProjectDomain() {
+  const [id, setId] = useState('shop');
+  const d = DOMAINS.find((x) => x.id === id);
+  return html`
+    <p>
+      Every version has the same shape: an assistant that <strong>answers from a document collection</strong> with citations, <strong>looks up live records</strong> through tools and performs <strong>one write action that needs approval</strong>, and runs like a
+      production service. Pick a domain you find interesting. <strong>Ask Corner Shop</strong> is the worked example the milestones use.
+    </p>
+    <div class="cap-domain">
+      <${Segmented} label="Project domain" size="sm" value=${id} onChange=${setId} options=${DOMAINS.map((x) => ({ value: x.id, label: x.label, icon: x.icon }))} />
+    </div>
+    <p><strong>${d.label}</strong> is ${d.intro}</p>
+    <h3>Questions it should handle</h3>
+    <ul class="cap-questions">
+      ${d.questions.map(([q, note]) => html`<li key=${q}>“${q}” <span class="cap-questions__note">(${note})</span></li>`)}
+    </ul>
+    ${d.names && html`<p class="cap-domain__names">The milestones name Ask Corner Shop’s tools, such as get_order and issue_refund. Use your own instead, for example ${d.names}.</p>`}
+    <h3>Suggested stack</h3>
+    <div class="cap-stack">
+      ${['Python + FastAPI', 'An LLM API (the starter uses OpenAI’s)', 'PostgreSQL + pgvector', 'Redis', 'An MCP server', 'LangGraph (optional)', 'Ragas or DeepEval', 'OpenTelemetry or Langfuse', 'Docker + Kubernetes (kind)', 'vLLM or Ollama (optional)'].map((s) => html`<span key=${s} class="chip">${s}</span>`)}
+    </div>
+    <${Callout} icon="shield-check" tone="info" title="Ground rules.">
+      Use public or synthetic data (for this domain: ${d.data}) unless you have permission for real documents. Keep keys out of the repository from day one, and measure a baseline before each change so every milestone ends with numbers, not impressions.
+    <//>
+  `;
+}
+
 /* Final architecture. Each component lists the topics that add or upgrade it; its milestone is the earliest one. */
 const ARCH_W = 1150;
 const ARCH_H = 530;
 const ARCH_NODES = [
-  { id: 'users', x: 92, y: 200, w: 150, label: 'Engineers', sub: 'chat UI · streaming', icon: 'users', slugs: ['prompting-and-model-capabilities'] },
+  { id: 'users', x: 92, y: 200, w: 150, label: 'Users', sub: 'chat UI · streaming', icon: 'users', slugs: ['prompting-and-model-capabilities'] },
   { id: 'api', x: 292, y: 200, w: 166, label: 'Assistant API', sub: 'prompts · schemas', icon: 'server', slugs: ['llm-fundamentals', 'prompting-and-model-capabilities'] },
   { id: 'guard', x: 292, y: 72, w: 166, label: 'Guardrails', sub: 'injection · PII · output', icon: 'shield', slugs: ['application-and-llm-security', 'agent-security-and-governance'] },
   { id: 'retriever', x: 292, y: 330, w: 166, label: 'Hybrid retriever', sub: 'BM25 + vectors · rerank', icon: 'file-search', slugs: ['embeddings-vector-databases-semantic-search', 'advanced-rag-concepts', 'rag-optimization', 'agent-security-and-governance'] },
   { id: 'vdb', x: 292, y: 452, w: 150, h: 64, shape: 'cylinder', label: 'pgvector', sub: 'HNSW index', icon: 'database', slugs: ['embeddings-vector-databases-semantic-search'] },
   { id: 'ingest', x: 92, y: 452, w: 150, label: 'Ingestion', sub: 'parse · chunk · embed', icon: 'file-text', slugs: ['embeddings-vector-databases-semantic-search', 'advanced-rag-concepts', 'distributed-processing'] },
   { id: 'agent', x: 548, y: 330, w: 166, label: 'Agent loop', sub: 'plan · tools · approvals', icon: 'bot', slugs: ['agent-fundamentals', 'advanced-agent-architectures', 'reliability-and-observability'] },
-  { id: 'tools', x: 548, y: 452, w: 166, label: 'MCP tool server', sub: 'findings · tickets', icon: 'plug', slugs: ['mcp-and-agent-communication', 'application-and-llm-security', 'reliability-and-observability'] },
+  { id: 'tools', x: 548, y: 452, w: 166, label: 'MCP tool server', sub: 'records · actions', icon: 'plug', slugs: ['mcp-and-agent-communication', 'application-and-llm-security', 'reliability-and-observability'] },
   { id: 'gateway', x: 800, y: 200, w: 176, label: 'Model gateway', sub: 'retry · route · cache', icon: 'split', slugs: ['llm-fundamentals', 'caching-and-model-routing', 'distributed-processing', 'production-deployment'] },
   { id: 'llm', x: 1045, y: 130, w: 170, label: 'Hosted LLM API', sub: 'Responses API', icon: 'cloud', slugs: ['llm-fundamentals'] },
   { id: 'selfhost', x: 1045, y: 270, w: 170, label: 'Self-hosted model', sub: 'vLLM · quantized', icon: 'cpu', slugs: ['local-and-hosted-model-serving', 'high-performance-inference'] },
@@ -589,7 +665,7 @@ export function CapstonePage({ section }) {
         <h1>Capstone: build a production-ready knowledge assistant</h1>
         <p class="written-badge"><${Icon} name="info" size=${14} /> Written for this site · not part of the ChatGPT study guides</p>
         <p class="doc-hero__lead">
-          One project that grows with the roadmap: a security knowledge assistant that answers from your documents with citations, acts through tools with human approval, and ships like a real service — cached, traced, evaluated, secured and deployed. Each phase adds one milestone.
+          One project that grows with the roadmap, in a domain you choose: an assistant that answers from your documents with citations, looks up live records and acts through tools with human approval, and ships like a real service — cached, traced, evaluated, secured and deployed. Each phase adds one milestone.
         </p>
         <div class="topic-hero__meta">
           <span><${Icon} name="flag" size=${14} />${milestones.length} milestones, one per phase</span>
@@ -607,21 +683,7 @@ export function CapstonePage({ section }) {
       <div class="cap-intro">
         <section class="cap-project" aria-labelledby="cap-project-h">
           <h2 id="cap-project-h" class="section__title">The project</h2>
-          <p>You’ll build <strong>Ask SecOps</strong>, an internal assistant for security and platform engineers. It answers questions about vulnerabilities, patch policies and runbooks from your own documents — with citations — looks up live findings and drafts incident tickets through tools, and runs like a production service.</p>
-          <h3>Questions it should handle</h3>
-          <ul class="cap-questions">
-            <li>“What’s our patch deadline for a critical vulnerability on an internet-facing server?”</li>
-            <li>“Which of our servers have critical findings older than 14 days?”</li>
-            <li>“How do I rotate the scanner’s service credentials?”</li>
-            <li>“Open an incident for the most severe finding on payments-api.” <span class="cap-questions__note">(a write action — needs approval)</span></li>
-          </ul>
-          <h3>Suggested stack</h3>
-          <div class="cap-stack">
-            ${['Python + FastAPI', 'An LLM API (the starter uses OpenAI’s)', 'PostgreSQL + pgvector', 'Redis', 'An MCP server', 'LangGraph (optional)', 'Ragas or DeepEval', 'OpenTelemetry or Langfuse', 'Docker + Kubernetes (kind)', 'vLLM or Ollama (optional)'].map((s) => html`<span key=${s} class="chip">${s}</span>`)}
-          </div>
-          <${Callout} icon="shield-check" tone="info" title="Ground rules.">
-            Use public or synthetic data — NVD CVE descriptions, CISA’s Known Exploited Vulnerabilities catalog, made-up runbooks — unless you have permission for real documents. Keep keys out of the repository from day one, and measure a baseline before each change so every milestone ends with numbers, not impressions.
-          <//>
+          <${ProjectDomain} />
         </section>
 
         <section class="card cap-progress" id="cap-progress" aria-labelledby="cap-progress-h">

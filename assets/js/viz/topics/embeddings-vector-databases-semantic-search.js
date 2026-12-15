@@ -42,7 +42,7 @@ const RAG_NODES = [
   { id: 'split', x: 320, y: 62, w: 200, label: 'Text splitter', sub: '300 chars · 50 overlap', icon: 'scissors', tone: 'accent' },
   { id: 'embed', x: 545, y: 195, w: 210, label: 'Embedding model', sub: 'text-embedding-3-small', icon: 'binary', tone: 'violet' },
   { id: 'db', x: 815, y: 195, w: 230, h: 74, label: 'PostgreSQL + pgvector', sub: 'VECTOR(1536) · HNSW', icon: 'database', tone: 'info', shape: 'cylinder' },
-  { id: 'user', x: 95, y: 330, w: 170, label: 'User question', sub: '“How does AWS…”', icon: 'user', tone: 'muted' },
+  { id: 'user', x: 95, y: 330, w: 170, label: 'User question', sub: '“How does my app…”', icon: 'user', tone: 'muted' },
   { id: 'llm', x: 545, y: 330, w: 210, label: 'LLM', sub: 'answers from context', icon: 'bot', tone: 'ok' },
   { id: 'topk', x: 815, y: 330, w: 230, label: 'Top-K chunks', sub: 'ORDER BY <=> LIMIT 3', icon: 'list', tone: 'warn' },
 ];
@@ -60,7 +60,7 @@ const RAG_STEPS = [
   { title: 'A · Split into chunks', nodes: ['docs', 'split'], edges: ['docs>split'], body: 'RecursiveCharacterTextSplitter(chunk_size=300, chunk_overlap=50) cuts the text into focused, slightly overlapping chunks. Each keeps metadata such as source, section and page.' },
   { title: 'A · Embed every chunk', nodes: ['split', 'embed'], edges: ['split>embed'], body: 'text-embedding-3-small turns each chunk into a 1,536-dimension vector: Chunk 1 → Embedding 1, Chunk 2 → Embedding 2, …' },
   { title: 'A · Store and index', nodes: ['embed', 'db'], edges: ['embed>db'], body: 'Each row holds the content, its VECTOR(1536) embedding and JSONB metadata. An HNSW index makes later searches approximate but fast.' },
-  { title: 'B · A user asks', nodes: ['user'], edges: [], body: 'Process B runs for every question: “How does AWS authenticate using IAM roles?”' },
+  { title: 'B · A user asks', nodes: ['user'], edges: [], body: 'Process B runs for every question: “How does my app authenticate with SkyCast?”' },
   { title: 'B · Embed the question', nodes: ['user', 'embed'], edges: ['user>embed'], body: 'The same embedding model turns the question into a query vector. Vectors from different models live in different spaces and cannot be compared.' },
   { title: 'B · Similarity search', nodes: ['embed', 'db'], edges: ['embed>db'], body: 'pgvector compares the query vector with the stored ones: ORDER BY embedding <=> query LIMIT 3. A lower cosine distance means more similar.' },
   { title: 'B · Top-K chunks come back', nodes: ['db', 'topk'], edges: ['db>topk'], body: 'The three nearest chunks return with their text and metadata, so the answer can cite its sources.' },
@@ -292,15 +292,15 @@ function MetricsScene() {
 /* ------------------------------------------------ 4. chunking */
 
 const CHUNK_SENTENCES = [
-  { t: 'AWS authentication can be performed using IAM roles.', topic: 'Authentication' },
-  { t: 'The application assumes a role using STS and receives temporary credentials.', topic: 'Authentication' },
-  { t: 'The integration also supports access keys and secret access keys.', topic: 'Authentication' },
-  { t: 'Credentials are validated before the first sync.', topic: 'Authentication' },
+  { t: 'SkyCast authenticates every request with an API key.', topic: 'Authentication' },
+  { t: 'The application sends the key in an X-API-Key header and receives JSON data.', topic: 'Authentication' },
+  { t: 'An account can create multiple keys and revoke any of them later.', topic: 'Authentication' },
+  { t: 'Keys are checked before the first forecast call.', topic: 'Authentication' },
   { t: 'API requests are sent to the regional endpoint.', topic: 'API configuration' },
-  { t: 'Each request is signed with the temporary credentials.', topic: 'API configuration' },
-  { t: 'Vulnerability findings are processed using the ListFindings API.', topic: 'Field mappings' },
-  { t: 'Each finding is mapped to a vulnerable item.', topic: 'Field mappings' },
-  { t: 'If a request fails with AccessDenied, check the role’s trust policy and permissions.', topic: 'Error handling' },
+  { t: 'Any request must use HTTPS; plain HTTP is not allowed.', topic: 'API configuration' },
+  { t: 'All forecasts are retrieved using the GET /v1/forecast endpoint.', topic: 'Response fields' },
+  { t: 'Every forecast has temperature and rainfall.', topic: 'Response fields' },
+  { t: 'If a request fails with SC-403-INVALID-KEY, check that your API key is still active.', topic: 'Error handling' },
 ];
 const CHUNK_PARAS = [[0, 1], [2, 3], [4, 5], [6, 7], [8]];
 const CHUNK_DOC = CHUNK_PARAS.map((p) => p.map((i) => CHUNK_SENTENCES[i].t).join(' ')).join('\n\n');
@@ -448,7 +448,7 @@ function ChunkingScene() {
     <p class="v-small v-muted" style=${{ margin: 0 }} aria-live="polite">${STRATEGY_NOTES[strategy]}</p>
     <div class="v-split">
       <div class="v-panel">
-        ${panelTitle('file-text', 'AWS integration documentation')}
+        ${panelTitle('file-text', 'SkyCast developer guide')}
         <div style=${{ whiteSpace: 'pre-wrap', fontSize: '14px', lineHeight: 1.75, overflowWrap: 'anywhere' }}>
           ${segs.map((g) => {
             const piece = text.slice(g.a, g.b);
@@ -495,14 +495,14 @@ function ChunkingScene() {
 /* ------------------------------------------------ 5. pgvector */
 
 const PG_ROWS = [
-  { id: 1, content: 'AWS authentication using IAM roles', dept: 'security', source: 'aws_docs', page: 12, emb: [0.12, 0.45, 0.89] },
-  { id: 2, content: 'STS AssumeRole returns temporary credentials', dept: 'security', source: 'aws_docs', page: 14, emb: [0.21, 0.4, 0.88] },
-  { id: 3, content: 'Cross-account access configuration', dept: 'platform', source: 'platform_wiki', page: 3, emb: [0.3, 0.52, 0.8] },
-  { id: 4, content: 'AWS credential validation', dept: 'security', source: 'aws_docs', page: 15, emb: [0.05, 0.62, 0.78] },
+  { id: 1, content: 'Authenticating with your API key', dept: 'security', source: 'skycast_docs', page: 12, emb: [0.12, 0.45, 0.89] },
+  { id: 2, content: 'API keys are sent in the X-API-Key header', dept: 'security', source: 'skycast_docs', page: 14, emb: [0.21, 0.4, 0.88] },
+  { id: 3, content: 'Sharing one API key across several apps', dept: 'platform', source: 'platform_wiki', page: 3, emb: [0.3, 0.52, 0.8] },
+  { id: 4, content: 'Checking that your API key works', dept: 'security', source: 'skycast_docs', page: 15, emb: [0.05, 0.62, 0.78] },
   { id: 5, content: 'Kubernetes deployment guide', dept: 'platform', source: 'platform_wiki', page: 8, emb: [0.86, 0.42, 0.29] },
-  { id: 6, content: 'Vulnerability field mappings', dept: 'security', source: 'servicenow_docs', page: 31, emb: [0.64, 0.1, 0.76] },
+  { id: 6, content: 'Rate limits and HTTP 429', dept: 'security', source: 'skycast_docs', page: 31, emb: [0.64, 0.1, 0.76] },
   { id: 7, content: 'Quarterly travel policy', dept: 'hr', source: 'hr_handbook', page: 2, emb: [0.1, -0.85, 0.52] },
-  { id: 8, content: 'Security Hub integration setup', dept: 'security', source: 'aws_docs', page: 20, emb: [0.4, 0.55, 0.73] },
+  { id: 8, content: 'Verifying webhook signatures', dept: 'security', source: 'skycast_docs', page: 20, emb: [0.4, 0.55, 0.73] },
 ];
 const PG_QUERY = [0.15, 0.43, 0.85];
 const PG_OPS = [
@@ -548,7 +548,7 @@ function PgvectorScene() {
         <div class="v-panel">
           ${panelTitle('terminal', 'SQL')}
           <pre class="v-code" style=${{ maxHeight: 'none' }}>${sqlLines.map((parts, i) => html`<span key=${i}>${parts}${i < sqlLines.length - 1 ? '\n' : ''}</span>`)}</pre>
-          <p class="v-note">“How do I authenticate using AWS IAM roles?” embedded as [0.15, 0.43, 0.85]. Vectors here are 3-D toys; a real VECTOR(1536) column needs all 1,536 numbers.</p>
+          <p class="v-note">“How does my app authenticate with SkyCast?” embedded as [0.15, 0.43, 0.85]. Vectors here are 3-D toys; a real VECTOR(1536) column needs all 1,536 numbers.</p>
         </div>
         <div class="v-panel" aria-live="polite">
           ${panelTitle('scan-eye', 'How Postgres runs it')}
@@ -947,7 +947,7 @@ export default [
   { id: 'mini-rag', title: 'Build the mini RAG retrieval system', icon: 'workflow', summary: 'Step through ingestion (chunk → embed → store) and retrieval (embed the question → nearest chunks → LLM) as the guide builds it with pgvector.', guide: ['10. Putting everything together', '1. First, understand the bigger picture'], Component: MiniRagScene },
   { id: 'embeddings', title: 'Sentences become vectors', icon: 'binary', summary: 'Compare the guide’s example embeddings, see the arithmetic behind a similarity score, break it with a mismatched model and size the storage.', guide: ['2. Embeddings', '2.4 Important embedding concepts', '3.1 What is cosine similarity?'], Component: EmbeddingsScene },
   { id: 'metrics', title: 'Cosine, dot product or Euclidean distance?', icon: 'compass', summary: 'Rotate and stretch a query vector to see when the three metrics rank documents differently — and why normalizing makes them agree.', guide: ['3. Cosine Similarity', '3.4 Cosine similarity vs Euclidean distance vs Dot Product'], Component: MetricsScene },
-  { id: 'chunking', title: 'Split a document into chunks', icon: 'scissors', summary: 'Try fixed-size, overlapping, recursive and semantic chunking on an AWS integration document and watch boundaries, overlap and broken sentences change.', guide: ['4. Chunking', '4.3 Different chunking strategies', '4.4 How do you choose chunk size?'], Component: ChunkingScene },
+  { id: 'chunking', title: 'Split a document into chunks', icon: 'scissors', summary: 'Try fixed-size, overlapping, recursive and semantic chunking on the SkyCast developer guide and watch boundaries, overlap and broken sentences change.', guide: ['4. Chunking', '4.3 Different chunking strategies', '4.4 How do you choose chunk size?'], Component: ChunkingScene },
   { id: 'pgvector', title: 'Run a similarity search in PostgreSQL', icon: 'database', summary: 'Build a pgvector query — operator, metadata filter, LIMIT and index — and see the rows it returns and how Postgres executes it.', guide: ['6. PostgreSQL pgvector', '5.2 How does a vector database store information?', '6.6 Combining SQL filters with vector search'], Component: PgvectorScene },
   { id: 'ann', title: 'Exact search vs HNSW vs IVFFlat', icon: 'network', summary: 'Search the same points by brute force, by walking an HNSW graph layer by layer, or by probing IVFFlat clusters — and compare work against recall@5.', guide: ['7. Approximate Nearest-Neighbor', '8. HNSW', '9. HNSW vs IVFFlat'], Component: AnnScene },
 ];

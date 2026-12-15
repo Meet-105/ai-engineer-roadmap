@@ -1,7 +1,7 @@
 import { h, Fragment, cloneElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from '../lib/preact.js';
 import { Icon } from '../lib/icons.js';
 import { cx, hostOf } from '../lib/util.js';
-import { topicHref } from '../lib/router.js';
+import { href, topicHref } from '../lib/router.js';
 import { definitionNodes } from '../lib/definition.js';
 import { ELEMENTS } from './elements.js';
 import { AsyncImage, AsyncImageGroup, Cite, Entity, Link, MemoryCite } from './components.js';
@@ -13,13 +13,15 @@ import { EditorialContext, GenUIContext, ImageScopeContext } from './context.js'
  * Each guide is still rendered by its original GenUI program. EditorialRoot runs the
  * program's root component and reshapes only the presentation of what it returns:
  *   - top-level headings get one size per rank and stable ids (content/index.json outline),
- *   - the reviewed items in scripts/editorial.json (personal sections and asides) and the
- *     ChatGPT interface parts (the answer's own title, follow-up prompts, memory pills)
- *     are hidden; hidden sections leave a numbered stub,
+ *   - the reviewed items in scripts/editorial.json (personal sections, asides and table rows)
+ *     and the ChatGPT interface parts (the answer's own title, follow-up prompts, memory pills)
+ *     are hidden; hidden sections and rows leave a numbered stub,
  *   - web-search images collapse per group until the reader asks for them,
  *   - site additions sit between blocks: visual explainer cards, cross-links to the topic
  *     that teaches a concept in depth, and glossary terms with hover definitions.
- * Text is never changed. With mode 'original' everything hidden comes back.
+ * In guides with adapted examples the runtime (runtime.js) swaps in the reviewed replacements,
+ * and web images of the old examples are left out. With mode 'original' the text as shared
+ * and everything hidden come back.
  */
 
 const FOLLOWUP_INTRO = 'If you want, I can:';
@@ -33,8 +35,11 @@ const NO_MARK = new Set(
 
 const isVNode = (n) => n != null && typeof n === 'object' && 'type' in n && 'props' in n;
 const childList = (c) => (c == null ? [] : Array.isArray(c) ? c : [c]);
-const firstString = (node) => {
-  const c = childList(node.props.children)[0];
+const LEAD_RUNS = new Set([ELEMENTS.bold, ELEMENTS.italic]);
+/** The first string of a paragraph, looking inside a leading bold or italic run. */
+const leadString = (node) => {
+  let c = childList(node.props.children)[0];
+  while (isVNode(c) && LEAD_RUNS.has(c.type)) c = childList(c.props.children)[0];
   return typeof c === 'string' ? c : null;
 };
 const onlyString = (node) => {
@@ -43,6 +48,8 @@ const onlyString = (node) => {
   return Array.isArray(c) && c.length === 1 && typeof c[0] === 'string' ? c[0] : null;
 };
 const keyed = (node, key) => (isVNode(node) && node.key == null ? cloneElement(node, { key }) : node);
+const deepText = (n) => (typeof n === 'string' ? n : Array.isArray(n) ? n.map(deepText).join('') : isVNode(n) ? deepText(n.props.children) : '');
+const rowCells = (row) => childList(row.props.children).filter((c) => isVNode(c) && c.type === ELEMENTS['table-cell']);
 
 /** Root-level items of the answer, with stable path keys (fragments are transparent). */
 function flatten(node, key, out) {
@@ -76,11 +83,15 @@ const isFollowups = (node) =>
 /**
  * Glossary terms that may be marked in one guide: never terms the guide teaches itself.
  * Terms taught later on the roadmap are marked once per section, earlier ones once per page.
+ * Example terms (words of the made-up examples, defined by this site) are marked once per page,
+ * only in the guides they belong to and only where the adapted examples are shown.
  */
-export function compileGlossary(glossary, slug, order, bySlug) {
-  const eligible = (glossary || [])
-    .filter((t) => t.mark && !t.taughtIn.includes(slug) && bySlug[t.slug])
-    .map((t) => ({ ...t, order: bySlug[t.slug].order, forward: bySlug[t.slug].order > order }));
+export function compileGlossary(glossary, slug, order, bySlug, { examples = false } = {}) {
+  const eligible = (glossary || []).flatMap((t) => {
+    if (t.kind === 'example') return examples && t.usedIn.includes(slug) ? [{ ...t, example: true, forward: false }] : [];
+    if (!t.mark || t.taughtIn.includes(slug) || !bySlug[t.slug]) return [];
+    return [{ ...t, order: bySlug[t.slug].order, forward: bySlug[t.slug].order > order }];
+  });
   const group = (ci) => {
     const list = eligible.filter((t) => t.flags.includes('i') === ci);
     if (!list.length) return null;
@@ -134,7 +145,10 @@ function walk(node, ctx, state, inText) {
     return changed ? out : node;
   }
   if (!isVNode(node) || OPAQUE.has(node.type)) return node;
-  if (node.type === ELEMENTS.text && ctx.mode === 'clean' && ctx.asides.has(firstString(node))) return null;
+  if (node.type === ELEMENTS.text && ctx.mode === 'clean' && ctx.asides.has(leadString(node))) return null;
+  if (node.type === ELEMENTS['table-row'] && ctx.mode === 'clean' && ctx.rows.has(JSON.stringify(rowCells(node).map(deepText)))) {
+    return h(HiddenRow, { row: node });
+  }
   const mark = NO_MARK.has(node.type) ? false : inText || node.type === ELEMENTS.text;
   const children = node.props.children;
   if (children == null) return node;
@@ -145,7 +159,7 @@ function walk(node, ctx, state, inText) {
 /* ------------------------------------------------------------- transform */
 
 function findTop(tops, from, text) {
-  for (let j = from; j < Math.min(tops.length, from + 8); j += 1) if (tops[j].text === text) return j;
+  for (let j = from; j < Math.min(tops.length, from + 8); j += 1) if (tops[j].text === text || tops[j].original === text) return j;
   return -1;
 }
 
@@ -246,11 +260,12 @@ export function EditorialRoot({ render, props }) {
 /* ------------------------------------------------------------ components */
 
 function SectionHeading({ t }) {
+  const ctx = useContext(EditorialContext);
   const size = TITLE_SIZE[t.kind] || 'lg';
   return h(
     TITLE_TAG[size],
     { id: `s-${t.id}`, class: cx('g-title', `g-title--${size}`, 'g-title--section', `g-title--${t.kind}`), 'data-section': t.kind },
-    t.text,
+    ctx.mode === 'original' && t.original ? t.original : t.text,
   );
 }
 
@@ -282,16 +297,36 @@ function HiddenSection({ stub, children }) {
   );
 }
 
+/** A reviewed table row: the first cell (its number) stays, the rest waits behind “show”. */
+function HiddenRow({ row }) {
+  const [open, setOpen] = useState(false);
+  const cells = rowCells(row);
+  const toggle = (label, expanded) =>
+    h('button', { type: 'button', class: 'ed-link-btn', 'aria-expanded': expanded ? 'true' : 'false', onClick: () => setOpen(!expanded) }, label);
+  if (open) {
+    const last = cells[cells.length - 1];
+    const note = h('span', { class: 'ed-row-stub__inner' }, h(Icon, { name: 'eye', size: 14 }), h('span', null, 'Personal note'), toggle('hide', true));
+    return h('tr', { class: 'ed-row-stub is-open' }, cells.slice(0, -1), cloneElement(last, { children: [last.props.children, note] }));
+  }
+  return h(
+    'tr',
+    { class: 'ed-row-stub' },
+    cells[0],
+    h('td', { colSpan: cells.length - 1 }, h('span', { class: 'ed-row-stub__inner' }, h(Icon, { name: 'eye-off', size: 14 }), h('span', null, 'Personal note (hidden)'), toggle('show', false))),
+  );
+}
+
 function imagesOf(components, rids) {
   return rids.flatMap((rid) => components?.[rid]?.state?.images || []);
 }
 
-function ImageLine({ images, open, onToggle }) {
+function ImageLine({ images, rids, open, onToggle }) {
   const sources = [...new Set(images.map((img) => hostOf(img.url)).filter(Boolean))];
   const n = images.length;
   return h(
     'div',
-    { class: 'ed-images' },
+    // data-rids: which images the line controls (scripts/check_site.py checks hidden ones stay out)
+    { class: 'ed-images', 'data-rids': rids.join(' ') },
     h(Icon, { name: 'image', size: 15 }),
     open
       ? h('span', null, `${n === 1 ? 'Image' : 'Images'} from the web · ${sources.join(', ')}`)
@@ -306,12 +341,13 @@ function ImageScope({ rids, children }) {
   const { components } = useContext(GenUIContext);
   const [open, setOpen] = useState(false);
   const clean = ctx.mode === 'clean';
-  const loose = imagesOf(components, rids.filter((r) => !ctx.keep.has(r)));
+  const looseIds = rids.filter((r) => !ctx.keep.has(r) && !ctx.dropImages.has(r));
+  const loose = imagesOf(components, looseIds);
   return h(
     Fragment,
     null,
-    h(ImageScopeContext.Provider, { value: { hidden: clean && !open, keep: ctx.keep } }, children),
-    clean && loose.length > 0 && h(ImageLine, { images: loose, open, onToggle: () => setOpen(!open) }),
+    h(ImageScopeContext.Provider, { value: { hidden: clean && !open, keep: ctx.keep, drop: ctx.dropImages } }, children),
+    clean && loose.length > 0 && h(ImageLine, { images: loose, rids: looseIds, open, onToggle: () => setOpen(!open) }),
   );
 }
 
@@ -321,15 +357,16 @@ function ImageGroup({ rids, children }) {
   const { components } = useContext(GenUIContext);
   const [open, setOpen] = useState(false);
   if (ctx.mode === 'original') return children;
-  const loose = imagesOf(components, rids.filter((r) => !ctx.keep.has(r)));
+  const looseIds = rids.filter((r) => !ctx.keep.has(r) && !ctx.dropImages.has(r));
+  const loose = imagesOf(components, looseIds);
   const kept = rids.some((r) => ctx.keep.has(r));
-  const scoped = (hidden) => h(ImageScopeContext.Provider, { value: { hidden, keep: ctx.keep } }, children);
+  const scoped = (hidden) => h(ImageScopeContext.Provider, { value: { hidden, keep: ctx.keep, drop: ctx.dropImages } }, children);
   // an image search that returned nothing has nothing to show
   if (!loose.length) return kept ? scoped(true) : null;
   return h(
     Fragment,
     null,
-    h(ImageLine, { images: loose, open, onToggle: () => setOpen(!open) }),
+    h(ImageLine, { images: loose, rids: looseIds, open, onToggle: () => setOpen(!open) }),
     open || kept ? scoped(!open) : null,
   );
 }
@@ -429,7 +466,7 @@ function GlossaryTerm({ term, text }) {
       document.removeEventListener('pointerdown', away);
     };
   }, [open]);
-  const home = ctx.bySlug[term.slug];
+  const home = term.example ? null : ctx.bySlug[term.slug];
   return h(
     'span',
     {
@@ -440,14 +477,17 @@ function GlossaryTerm({ term, text }) {
       onFocusOut: (e) => !e.currentTarget.contains(e.relatedTarget) && hide(0),
       onKeyDown: (e) => e.key === 'Escape' && setOpen(false),
     },
-    h('button', { type: 'button', class: 'gl__term', ref: button, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? id : undefined, onClick: () => setOpen(!open), onFocus: show }, text),
+    h('button', { type: 'button', class: cx('gl__term', term.example && 'gl__term--example'), ref: button, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? id : undefined, onClick: () => setOpen(!open), onFocus: show }, text),
     open &&
       h(
         'span',
-        { class: 'gl__card', id, ref: card, role: 'note' },
-        h('span', { class: 'gl__head' }, h('strong', null, term.term), h('span', { class: 'gl__tag' }, term.forward ? `Topic ${home.order} · ahead` : `Topic ${home.order}`)),
-        h('span', { class: 'gl__def' }, definitionNodes(term)),
-        h('a', { class: 'gl__link', href: topicHref(term.slug, 'guide', term.section) }, `Taught in ${home.title} →`),
+        { class: cx('gl__card', term.example && 'gl__card--example'), id, ref: card, role: 'note' },
+        h('span', { class: 'gl__head' }, h('strong', null, term.term), h('span', { class: 'gl__tag' }, term.example ? 'Example term' : term.forward ? `Topic ${home.order} · ahead` : `Topic ${home.order}`)),
+        // example terms are written by this site, not quoted from a guide
+        h('span', { class: 'gl__def' }, term.example ? term.definition : definitionNodes(term)),
+        term.example
+          ? h('a', { class: 'gl__link', href: href('glossary', term.id) }, 'Terms from the examples →')
+          : h('a', { class: 'gl__link', href: topicHref(term.slug, 'guide', term.section) }, `Taught in ${home.title} →`),
       ),
   );
 }
@@ -475,7 +515,11 @@ export function createEditorial({ app, meta, topic, mode, scenes, renderScene, g
     tops,
     stubs: new Map((topic.editorial?.hiddenSections || []).map((s) => [s.id, s])),
     asides: new Set(topic.editorial?.asides || []),
+    rows: new Set((topic.editorial?.hiddenRows || []).map((cells) => JSON.stringify(cells))),
     keep: new Set(topic.editorial?.imageKeep || []),
+    adapted: topic.editorial?.adapted || null,
+    // web images of the old examples: left out where the adapted examples are shown
+    dropImages: new Set(mode === 'clean' ? topic.editorial?.adapted?.images || [] : []),
     crossLinks: topic.crossLinks || {},
     scenesBySection,
     renderScene,

@@ -26,29 +26,29 @@ function useNarrow(query = '(max-width: 640px)') {
 /* ------------------------------------------------ 1. production architecture */
 
 const ARCH_NODES = [
-  { id: 'source', x: 95, y: 170, w: 172, label: 'Security platform', sub: 'CVE findings', lg: 'START', icon: 'radar', tone: 'muted' },
+  { id: 'source', x: 95, y: 170, w: 172, label: 'Help centre', sub: 'new claims', lg: 'START', icon: 'inbox', tone: 'muted' },
   { id: 'orch', x: 300, y: 170, w: 168, label: 'Orchestrator', sub: 'decompose & assign', lg: 'node', icon: 'workflow', tone: 'accent' },
-  { id: 'research', x: 515, y: 70, w: 170, label: 'Research agent', sub: 'CVE details', lg: 'node', icon: 'search', tone: 'info' },
-  { id: 'risk', x: 515, y: 170, w: 170, label: 'Risk agent', sub: 'severity & impact', lg: 'node', icon: 'gauge', tone: 'info' },
-  { id: 'asset', x: 515, y: 270, w: 170, label: 'Asset agent', sub: 'affected servers', lg: 'node', icon: 'server', tone: 'info' },
+  { id: 'research', x: 515, y: 70, w: 170, label: 'Research agent', sub: 'order details', lg: 'node', icon: 'search', tone: 'info' },
+  { id: 'risk', x: 515, y: 170, w: 170, label: 'Risk agent', sub: 'eligibility & fraud', lg: 'node', icon: 'gauge', tone: 'info' },
+  { id: 'customer', x: 515, y: 270, w: 170, label: 'Customer agent', sub: 'order history', lg: 'node', icon: 'user', tone: 'info' },
   { id: 'agg', x: 720, y: 170, w: 150, label: 'Aggregation', sub: 'fan-in results', lg: 'node (fan-in)', icon: 'merge', tone: 'violet' },
-  { id: 'remed', x: 900, y: 170, w: 150, label: 'Remediation', sub: 'fix plan', lg: 'node', icon: 'wrench', tone: 'orange' },
+  { id: 'remed', x: 900, y: 170, w: 150, label: 'Resolution', sub: 'refund plan', lg: 'node', icon: 'wallet', tone: 'orange' },
   { id: 'ckpt', x: 300, y: 285, w: 180, h: 62, shape: 'cylinder', label: 'Checkpointer', sub: 'state snapshots', lg: 'compile(checkpointer)', icon: 'database', tone: 'info' },
   { id: 'safety', x: 900, y: 390, w: 150, label: 'Safety check', sub: 'policy rules', lg: 'conditional edge', icon: 'shield-check', tone: 'warn' },
-  { id: 'approval', x: 712, y: 390, w: 156, label: 'Human approval', sub: 'admin decides', lg: 'interrupt()', icon: 'user-check', tone: 'pink' },
-  { id: 'execute', x: 505, y: 390, w: 140, label: 'Execute fix', sub: 'idempotent', lg: 'node', icon: 'play', tone: 'ok' },
-  { id: 'verify', x: 315, y: 390, w: 140, label: 'Verify fix', sub: 're-scan', lg: 'node', icon: 'check-circle', tone: 'ok' },
+  { id: 'approval', x: 712, y: 390, w: 156, label: 'Human approval', sub: 'manager decides', lg: 'interrupt()', icon: 'user-check', tone: 'pink' },
+  { id: 'execute', x: 505, y: 390, w: 140, label: 'Issue refund', sub: 'idempotent', lg: 'node', icon: 'play', tone: 'ok' },
+  { id: 'verify', x: 315, y: 390, w: 140, label: 'Verify refund', sub: 'check payment', lg: 'node', icon: 'check-circle', tone: 'ok' },
   { id: 'report', x: 120, y: 390, w: 150, label: 'Final report', sub: 'to the team', lg: 'END', icon: 'file-text', tone: 'muted' },
 ];
 const ARCH_EDGES = [
   { from: 'source', to: 'orch' },
   { from: 'orch', to: 'research' },
   { from: 'orch', to: 'risk' },
-  { from: 'orch', to: 'asset' },
+  { from: 'orch', to: 'customer' },
   { from: 'research', to: 'risk', label: 'handoff' },
   { from: 'research', to: 'agg' },
   { from: 'risk', to: 'agg' },
-  { from: 'asset', to: 'agg' },
+  { from: 'customer', to: 'agg' },
   { from: 'agg', to: 'remed' },
   { from: 'orch', to: 'ckpt', both: true, dashed: true, label: 'save / restore' },
   { from: 'remed', to: 'safety' },
@@ -59,15 +59,15 @@ const ARCH_EDGES = [
   { from: 'verify', to: 'report' },
 ];
 const ARCH_STEPS = [
-  { title: 'A finding arrives', nodes: ['source', 'orch'], edges: ['source>orch'], body: 'The security platform sends CVE findings. The orchestrator agent owns the request and keeps overall coordination.' },
-  { title: 'Orchestrator-worker: fan out', nodes: ['orch', 'research', 'risk', 'asset'], edges: ['orch>research', 'orch>risk', 'orch>asset'], body: 'The orchestrator decomposes the request and distributes independent subtasks to specialised workers that can run in parallel.' },
+  { title: 'A claim arrives', nodes: ['source', 'orch'], edges: ['source>orch'], body: 'The help centre sends new claims. The orchestrator agent owns the request and keeps overall coordination.' },
+  { title: 'Orchestrator-worker: fan out', nodes: ['orch', 'research', 'risk', 'customer'], edges: ['orch>research', 'orch>risk', 'orch>customer'], body: 'The orchestrator decomposes the request and distributes independent subtasks to specialised workers that can run in parallel.' },
   { title: 'Multi-agent handoff', nodes: ['research', 'risk'], edges: ['research>risk'], body: 'The research agent transfers its findings — and responsibility for the next stage — to the risk assessment agent.' },
-  { title: 'Fan in: aggregate results', nodes: ['research', 'risk', 'asset', 'agg'], edges: ['research>agg', 'risk>agg', 'asset>agg'], body: 'Worker outputs are merged into one view. State reducers decide how concurrent updates to shared fields combine.' },
-  { title: 'State and checkpoints', nodes: ['orch', 'ckpt'], edges: ['orch>ckpt'], body: 'Shared state (CVE details, risk score, remediation status) is saved as a checkpoint after each completed stage, keyed by thread_id — so a crash resumes instead of restarting.' },
-  { title: 'Remediation, then safety validation', nodes: ['agg', 'remed', 'safety'], edges: ['agg>remed', 'remed>safety'], body: 'The remediation agent proposes a fix; a safety check validates it against policy before anything touches production.' },
-  { title: 'Human-in-the-loop', nodes: ['safety', 'approval'], edges: ['safety>approval'], body: 'The workflow pauses (LangGraph interrupt()) until an administrator approves or rejects the production change.' },
+  { title: 'Fan in: aggregate results', nodes: ['research', 'risk', 'customer', 'agg'], edges: ['research>agg', 'risk>agg', 'customer>agg'], body: 'Worker outputs are merged into one view. State reducers decide how concurrent updates to shared fields combine.' },
+  { title: 'State and checkpoints', nodes: ['orch', 'ckpt'], edges: ['orch>ckpt'], body: 'Shared state (order details, risk score, resolution status) is saved as a checkpoint after each completed stage, keyed by thread_id — so a crash resumes instead of restarting.' },
+  { title: 'Resolution, then policy check', nodes: ['agg', 'remed', 'safety'], edges: ['agg>remed', 'remed>safety'], body: 'The resolution agent proposes a refund; a safety check validates it against policy before any money is paid.' },
+  { title: 'Human-in-the-loop', nodes: ['safety', 'approval'], edges: ['safety>approval'], body: 'The workflow pauses (LangGraph interrupt()) until a manager approves or rejects the refund.' },
   { title: 'Rejected: stop or revise', nodes: ['approval', 'remed'], edges: ['approval>remed'], body: 'A rejection is a stop condition — or a request for a revised recommendation. Maximum iterations and timeouts bound this loop.' },
-  { title: 'Approved: execute and verify', nodes: ['approval', 'execute', 'verify'], edges: ['approval>execute', 'execute>verify'], body: 'The fix runs with retries and an idempotency key so a retry cannot apply it twice, then a re-scan verifies it worked.' },
+  { title: 'Approved: execute and verify', nodes: ['approval', 'execute', 'verify'], edges: ['approval>execute', 'execute>verify'], body: 'The refund runs with retries and an idempotency key so a retry cannot pay it twice, then a payment check verifies it worked.' },
   { title: 'Final report', nodes: ['verify', 'report'], edges: ['verify>report'], body: 'The verified outcome is reported. LangGraph manages the whole flow: nodes, edges, conditional edges, state, checkpointer and interrupt.' },
 ];
 
@@ -86,7 +86,7 @@ function ArchitectureScene() {
   const f = FRAMEWORKS.find((x) => x.value === fw);
   return html`<div class="v-stack">
     <div class="v-row" style=${{ justifyContent: 'space-between' }}>
-      <span class="v-small v-muted">Analyse a CVE, prioritise risk and remediate it — with a person approving the production change.</span>
+      <span class="v-small v-muted">Review a claim, check eligibility and fraud risk, and resolve it — with a person approving large refunds.</span>
       <${Segmented} size="sm" label="Node labels" value=${view} onChange=${setView}
         options=${[{ value: 'concepts', label: 'Concepts' }, { value: 'langgraph', label: 'LangGraph primitives' }]} />
     </div>
@@ -111,9 +111,9 @@ function ArchitectureScene() {
 const HO_NODES = [
   { id: 'coord', x: 110, y: 115, w: 150, label: 'Coordinator', sub: 'owns the request', icon: 'workflow', tone: 'accent' },
   { id: 'research', x: 370, y: 115, w: 150, label: 'Research', sub: 'gathers details', icon: 'search', tone: 'info' },
-  { id: 'risk', x: 630, y: 115, w: 156, label: 'Risk assessment', sub: 'severity & impact', icon: 'gauge', tone: 'warn' },
-  { id: 'remed', x: 890, y: 115, w: 150, label: 'Remediation', sub: 'suggests a fix', icon: 'wrench', tone: 'ok' },
-  { id: 'tool', x: 370, y: 242, w: 150, h: 44, shape: 'pill', label: 'fetch_cve()', sub: 'CVE API tool', icon: 'plug', tone: 'muted' },
+  { id: 'risk', x: 630, y: 115, w: 156, label: 'Risk assessment', sub: 'eligibility & fraud', icon: 'gauge', tone: 'warn' },
+  { id: 'remed', x: 890, y: 115, w: 150, label: 'Resolution', sub: 'suggests a refund', icon: 'wrench', tone: 'ok' },
+  { id: 'tool', x: 370, y: 242, w: 150, h: 44, shape: 'pill', label: 'get_order()', sub: 'orders API', icon: 'plug', tone: 'muted' },
 ];
 const HO_EDGES = [
   { from: 'coord', to: 'research', label: 'handoff' },
@@ -122,17 +122,17 @@ const HO_EDGES = [
   { from: 'research', to: 'tool', both: true, label: 'tool call' },
   { from: 'remed', to: 'coord', curve: 90, label: 'final response' },
 ];
-const HO_NAMES = { coord: 'Coordinator', research: 'Research agent', risk: 'Risk Assessment agent', remed: 'Remediation agent' };
+const HO_NAMES = { coord: 'Coordinator', research: 'Research agent', risk: 'Risk Assessment agent', remed: 'Resolution agent' };
 const HO_STEPS = [
-  { holder: 'coord', title: 'Coordinator receives the request', body: '“Analyze CVE-2026-12345 and recommend how to fix it.”', edges: [] },
+  { holder: 'coord', title: 'Coordinator receives the request', body: '“Review claim CLM-2026-12345 and recommend how to resolve it.”', edges: [] },
   { holder: 'coord', title: 'It decides research is needed', body: 'Different stages need different expertise, tools, permissions and system prompts.', edges: [] },
   { holder: 'research', kind: 'handoff', title: 'Handoff → Research agent', body: 'Control and responsibility for the next part of the task move to the specialist.', edges: ['coord>research'] },
-  { holder: 'research', kind: 'tool', title: 'Research calls fetch_cve() — a tool call', body: 'A tool performs one specific function and returns data. The calling agent keeps control.', edges: ['research>tool'] },
-  { holder: 'research', title: 'Research gathers vulnerability details', body: 'Findings are written to shared state so the next agent can use them.', edges: [], patch: { research_result: { description: 'Remote code execution vulnerability', affected_version: '1.2.0' } } },
-  { holder: 'risk', kind: 'handoff', title: 'Handoff → Risk Assessment agent', body: 'The receiving agent becomes responsible for evaluating severity and impact.', edges: ['research>risk'] },
-  { holder: 'risk', title: 'Risk Assessment scores the finding', body: 'Severity and business impact are evaluated.', edges: [], patch: { risk_score: 9.8 } },
-  { holder: 'remed', kind: 'handoff', title: 'Handoff → Remediation agent', body: 'Responsibility moves again, together with the accumulated state.', edges: ['risk>remed'] },
-  { holder: 'remed', title: 'Remediation suggests a fix', body: 'The specialist proposes the remediation.', edges: [], patch: { remediation: 'Upgrade to version 1.2.1' } },
+  { holder: 'research', kind: 'tool', title: 'Research calls get_order() — a tool call', body: 'A tool performs one specific function and returns data. The calling agent keeps control.', edges: ['research>tool'] },
+  { holder: 'research', title: 'Research gathers order details', body: 'Findings are written to shared state so the next agent can use them.', edges: [], patch: { research_result: { description: 'Blender arrived broken', order_total: 49.99 } } },
+  { holder: 'risk', kind: 'handoff', title: 'Handoff → Risk Assessment agent', body: 'The receiving agent becomes responsible for checking eligibility and fraud risk.', edges: ['research>risk'] },
+  { holder: 'risk', title: 'Risk Assessment scores the claim', body: 'Eligibility and fraud risk are evaluated.', edges: [], patch: { risk_score: 0.08 } },
+  { holder: 'remed', kind: 'handoff', title: 'Handoff → Resolution agent', body: 'Responsibility moves again, together with the accumulated state.', edges: ['risk>remed'] },
+  { holder: 'remed', title: 'Resolution suggests a refund', body: 'The specialist proposes the resolution.', edges: [], patch: { resolution: 'Refund €49.99' } },
   { holder: 'coord', kind: 'return', title: 'Coordinator returns the final response', body: 'Earlier agents’ state was retained, so the coordinator can resume and answer.', edges: ['remed>coord'] },
 ];
 
@@ -140,7 +140,7 @@ function HandoffPanel() {
   const stepper = useStepper(HO_STEPS.length, { interval: 2000, loop: false });
   const s = HO_STEPS[stepper.step];
   const upto = HO_STEPS.slice(0, stepper.step + 1);
-  const state = Object.assign({ cve_id: 'CVE-2026-12345', research_result: null, risk_score: null, remediation: null }, ...upto.map((x) => x.patch || {}));
+  const state = Object.assign({ claim_id: 'CLM-2026-12345', research_result: null, risk_score: null, resolution: null }, ...upto.map((x) => x.patch || {}));
   const handoffs = upto.filter((x) => x.kind === 'handoff').length;
   const tools = upto.filter((x) => x.kind === 'tool').length;
   return html`<div class="v-stack">
@@ -187,14 +187,14 @@ function owPlan(workers, independent, narrow) {
     const start = independent ? OW_SPLIT : t;
     const finish = start + size * OW_PER;
     const range = `${from}–${from + size - 1}`;
-    rows.push({ key: `w${k}`, label: `Worker ${k + 1}`, segments: [{ start, end: finish, label: narrow ? (workers <= 3 ? range : '') : `vulns ${range}`, title: `Worker ${k + 1}: vulnerabilities ${range}`, tone: 'info' }] });
+    rows.push({ key: `w${k}`, label: `Worker ${k + 1}`, segments: [{ start, end: finish, label: narrow ? (workers <= 3 ? range : '') : `claims ${range}`, title: `Worker ${k + 1}: claims ${range}`, tone: 'info' }] });
     from += size;
     t = finish;
     end = Math.max(end, finish);
   }
   const agg = 0.3 + 0.05 * workers;
   rows.unshift({ key: 'orch', label: 'Orchestrator', segments: [{ start: 0, end: OW_SPLIT, label: 'split', tone: 'accent', title: 'Split into batches' }, { start: end, end: end + agg, label: 'aggregate', tone: 'accent', title: 'Aggregate worker results' }] });
-  rows.unshift({ key: 'single', label: 'One agent', segments: [{ start: 0, end: 100 * OW_PER, label: narrow ? '1–100' : 'vulns 1–100, one after another', title: 'A single agent analysing all 100 findings sequentially', tone: 'muted', ghost: true }] });
+  rows.unshift({ key: 'single', label: 'One agent', segments: [{ start: 0, end: 100 * OW_PER, label: narrow ? '1–100' : 'claims 1–100, one after another', title: 'A single agent reviewing all 100 claims sequentially', tone: 'muted', ghost: true }] });
   return { rows, total: end + agg };
 }
 
@@ -207,11 +207,11 @@ function OrchestratorPanel() {
   const speedup = single / total;
   return html`<div class="v-stack">
     <div class="ctl-row">
-      <${Slider} label="Worker agents" min=${1} max=${8} value=${workers} onChange=${setWorkers} hint="the guide uses 4 workers × 25 findings" />
+      <${Slider} label="Worker agents" min=${1} max=${8} value=${workers} onChange=${setWorkers} hint="the guide uses 4 workers × 25 claims" />
       <${Toggle} label="Subtasks are independent" hint="otherwise each batch waits for the previous one" checked=${independent} onChange=${setIndependent} />
     </div>
     <div class="v-panel">
-      <p class="v-panel__title"><${Icon} name="chart-no-axes-combined" size=${14} /> Analyse 100 vulnerabilities — wall-clock time</p>
+      <p class="v-panel__title"><${Icon} name="chart-no-axes-combined" size=${14} /> Review 100 claims — wall-clock time</p>
       <${Timeline} rows=${rows} total=${11} ticks=${narrow ? 2 : 5} unit=${"\u00a0min"} labelWidth=${narrow ? '96px' : '118px'} markers=${[{ at: total, label: !narrow && total < 8.5 ? `done · ${total.toFixed(1)} min` : '', tone: speedup > 1 ? 'ok' : 'bad' }]} />
     </div>
     <${StatRow}>
@@ -219,7 +219,7 @@ function OrchestratorPanel() {
       <${Stat} label="Speed-up vs one agent" value=${`${speedup.toFixed(1)}×`} hint=${`one agent: ${single.toFixed(0)} min`} tone=${speedup > 1 ? 'ok' : 'bad'} />
       <${Stat} label="LLM calls" value=${fmtInt(100 + workers + 2)} hint="100 analyses + setup + split/merge" />
     <//>
-    <p class="v-note" style=${{ margin: 0 }}>Illustrative timings: 6 s per finding, plus orchestration overhead for splitting and aggregating.</p>
+    <p class="v-note" style=${{ margin: 0 }}>Illustrative timings: 6 s per claim, plus orchestration overhead for splitting and aggregating.</p>
   </div>`;
 }
 
@@ -240,13 +240,13 @@ function PatternsScene() {
 /* ------------------------------------------------ 3. state + checkpoints */
 
 const WF = [
-  { id: 'fetch', label: 'Fetch vulnerability data', patch: { cve_id: 'CVE-2026-12345' } },
-  { id: 'research', label: 'Research vulnerability', patch: { research_result: { description: 'Remote code execution vulnerability', affected_version: '1.2.0' } } },
-  { id: 'risk', label: 'Calculate risk score', patch: { risk_score: 9.8 } },
-  { id: 'remediation', label: 'Generate remediation', patch: { remediation: 'Upgrade to version 1.2.1' } },
+  { id: 'fetch', label: 'Fetch claim data', patch: { claim_id: 'CLM-2026-12345' } },
+  { id: 'research', label: 'Research claim', patch: { research_result: { description: 'Blender arrived broken', order_total: 49.99 } } },
+  { id: 'risk', label: 'Calculate risk score', patch: { risk_score: 0.08 } },
+  { id: 'resolution', label: 'Generate resolution', patch: { resolution: 'Refund €49.99' } },
   { id: 'report', label: 'Generate report', patch: { final_report: 'ready' } },
 ];
-const WF_INIT = { task_id: 'TASK-101', cve_id: null, research_result: null, risk_score: null, remediation: null, final_report: null };
+const WF_INIT = { task_id: 'TASK-101', claim_id: null, research_result: null, risk_score: null, resolution: null, final_report: null };
 const SAVERS = [
   { value: 'none', label: 'No checkpointer', where: 'nowhere' },
   { value: 'memory', label: 'InMemorySaver', where: 'process memory' },
@@ -264,7 +264,7 @@ function stateAfter(k) {
 function ckRun(sim, saver, failStep4) {
   if (!sim.alive || sim.failed || sim.done >= WF.length) return sim;
   if (failStep4 && sim.done === 3 && !sim.failedOnce) {
-    return { ...sim, failed: true, failedOnce: true, executed: sim.executed + 1, note: '“Generate remediation” failed — for example, the LLM API timed out.' };
+    return { ...sim, failed: true, failedOnce: true, executed: sim.executed + 1, note: '“Generate resolution” failed — for example, the LLM API timed out.' };
   }
   const done = sim.done + 1;
   return { ...sim, done, executed: sim.executed + 1, wiped: false, checkpoints: saver === 'none' ? sim.checkpoints : [...sim.checkpoints, done], note: '' };
@@ -368,11 +368,11 @@ function CheckpointScene() {
 /* ------------------------------------------------ 4. human-in-the-loop */
 
 const HITL_PATTERNS = [
-  { value: 'approval', label: 'Approval', payload: { question: 'Approve production remediation?', recommendation: 'Upgrade to version 1.2.1' } },
-  { value: 'edit', label: 'Review & edit', payload: { question: 'Review and edit the remediation before it runs.', recommendation: 'Upgrade to version 1.2.1' } },
-  { value: 'input', label: 'Human input', payload: { question: 'Which maintenance window should I use for this server?' } },
+  { value: 'approval', label: 'Approval', payload: { question: 'Approve refund over €500?', recommendation: 'Refund €780 for claim CLM-2026-12398' } },
+  { value: 'edit', label: 'Review & edit', payload: { question: 'Review and edit the refund before it runs.', recommendation: 'Refund €780 for claim CLM-2026-12398' } },
+  { value: 'input', label: 'Human input', payload: { question: 'Should the refund go back to the card or be given as store credit?' } },
 ];
-const HITL_PRE = ['AI agent identifies the vulnerability', 'Risk Assessment agent determines severity', 'Remediation agent generates a plan'];
+const HITL_PRE = ['AI agent reviews the claim', 'Risk Assessment agent checks eligibility and fraud risk', 'Resolution agent proposes a refund'];
 const WINDOWS = ['Saturday 02:00–04:00', 'Sunday 01:00–03:00'];
 const HITL_START = { phase: 'idle', pre: 0, runs: 0, tickets: 0, decision: null };
 
@@ -381,8 +381,8 @@ function HitlScene() {
   const [sideEffect, setSideEffect] = useState(true);
   const [idem, setIdem] = useState(false);
   const [sim, setSim] = useState(HITL_START);
-  const [plan, setPlan] = useState('Upgrade PROD-101 to version 1.2.1');
-  const reset = () => { setSim(HITL_START); setPlan('Upgrade PROD-101 to version 1.2.1'); };
+  const [plan, setPlan] = useState('Refund €780 for claim CLM-2026-12398');
+  const reset = () => { setSim(HITL_START); setPlan('Refund €780 for claim CLM-2026-12398'); };
   const p = HITL_PATTERNS.find((x) => x.value === pattern);
   useInterval(() => {
     if (sim.pre + 1 < HITL_PRE.length) setSim({ ...sim, pre: sim.pre + 1 });
@@ -393,8 +393,8 @@ function HitlScene() {
     ...sim, phase: 'done', runs: sim.runs + 1, tickets: sim.tickets + (sideEffect && !idem ? 1 : 0), decision: { value, outcome },
   });
   const pyValue = (v) => (v === true ? 'True' : v === false ? 'False' : JSON.stringify(v));
-  const ticketCall = idem ? 'create_change_ticket(\n        idempotency_key="CVE-2026-12345-PROD-101")' : 'create_change_ticket()';
-  const payloadLines = Object.entries(p.payload).map(([k, v]) => `        "${k}": ${k === 'recommendation' ? 'state["remediation"]' : JSON.stringify(v)}`);
+  const ticketCall = idem ? 'issue_refund(\n        idempotency_key="CLM-2026-12398-REFUND-1")' : 'issue_refund()';
+  const payloadLines = Object.entries(p.payload).map(([k, v]) => `        "${k}": ${k === 'recommendation' ? 'state["resolution"]' : JSON.stringify(v)}`);
   const nodeCode = [
     'def approval_node(state):',
     sideEffect ? '    # side effect BEFORE interrupt — re-runs on resume' : null,
@@ -407,7 +407,7 @@ function HitlScene() {
   const rows = [
     ...HITL_PRE.map((label, i) => ({ label, st: sim.phase === 'idle' ? 'pending' : i < sim.pre || sim.phase !== 'running' ? 'done' : i === sim.pre ? 'running' : 'pending' })),
     { label: 'Approval node: interrupt()', st: sim.phase === 'paused' ? 'paused' : sim.phase === 'done' ? 'done' : 'pending' },
-    { label: sim.decision?.outcome === 'stop' ? 'Stop — or request a revised plan' : 'Execute the remediation', st: sim.phase === 'done' ? (sim.decision.outcome === 'stop' ? 'stopped' : 'done') : 'pending' },
+    { label: sim.decision?.outcome === 'stop' ? 'Stop — or request a revised plan' : 'Issue the refund', st: sim.phase === 'done' ? (sim.decision.outcome === 'stop' ? 'stopped' : 'done') : 'pending' },
   ];
   const ST = { pending: ['circle', 'muted'], running: ['loader-circle', 'warn'], done: ['check-circle', 'ok'], paused: ['pause', 'warn'], stopped: ['ban', 'bad'] };
 
@@ -433,14 +433,14 @@ function HitlScene() {
           ${sim.phase === 'idle' && html`<${Button} icon="play" variant="primary" onClick=${start}>Run workflow<//>`}
           ${sim.phase === 'running' && html`<p class="v-small v-muted" style=${{ margin: 0 }}>Agents are working…</p>`}
           ${sim.phase === 'paused' && html`<div style=${{ ...panelBox, borderColor: 'var(--warn)' }}>
-            <div class="v-row" style=${{ gap: '8px', marginBottom: '8px' }}><${Icon} name="user-check" size=${16} /><strong style=${{ fontSize: '14px' }}>Security administrator</strong></div>
-            <p style=${{ margin: '0 0 8px', fontSize: '14px' }}>${pattern === 'approval' ? 'Do you approve upgrading production server PROD-101?' : p.payload.question}</p>
+            <div class="v-row" style=${{ gap: '8px', marginBottom: '8px' }}><${Icon} name="user-check" size=${16} /><strong style=${{ fontSize: '14px' }}>Support manager</strong></div>
+            <p style=${{ margin: '0 0 8px', fontSize: '14px' }}>${pattern === 'approval' ? 'Do you approve a €780 refund for claim CLM-2026-12398?' : p.payload.question}</p>
             ${pattern === 'approval' && html`<div class="v-row">
               <${Button} icon="check" variant="primary" onClick=${() => resume(true, 'execute')}>Approve<//>
               <${Button} icon="x" onClick=${() => resume(false, 'stop')}>Reject<//>
             </div>`}
             ${pattern === 'edit' && html`<div class="v-stack" style=${{ gap: '8px' }}>
-              <label class="sr-only" for="hitl-plan">Remediation plan</label>
+              <label class="sr-only" for="hitl-plan">Refund plan</label>
               <input id="hitl-plan" value=${plan} onInput=${(e) => setPlan(e.currentTarget.value)}
                 style=${{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--text)', font: '13px var(--font-mono)' }} />
               <div class="v-row">
@@ -482,22 +482,22 @@ function HitlScene() {
 /* ------------------------------------------------ 5. stop conditions */
 
 const STOP_TABLE = [
-  { id: 'done', cond: 'Task completed', ex: 'Vulnerability report completed' },
+  { id: 'done', cond: 'Task completed', ex: 'Claim decision completed' },
   { id: 'iter', cond: 'Maximum iterations', ex: 'Maximum 10 agent iterations' },
   { id: 'tokens', cond: 'Token limit', ex: 'Maximum 20,000 tokens' },
   { id: 'time', cond: 'Time limit', ex: 'Maximum 2 minutes' },
-  { id: 'tool', cond: 'Tool failure', ex: 'CVE API unavailable' },
-  { id: 'human', cond: 'Human rejection', ex: 'Admin rejects remediation' },
-  { id: 'conf', cond: 'Confidence threshold', ex: 'Insufficient evidence to prioritize' },
-  { id: 'safety', cond: 'Safety violation', ex: 'Unauthorized production modification' },
+  { id: 'tool', cond: 'Tool failure', ex: 'Orders API unavailable' },
+  { id: 'human', cond: 'Human rejection', ex: 'Manager rejects the refund' },
+  { id: 'conf', cond: 'Confidence threshold', ex: 'Insufficient evidence to decide the claim' },
+  { id: 'safety', cond: 'Safety violation', ex: 'Unauthorized refund' },
 ];
 const STOP_SCENARIOS = [
   { value: 'loop', label: 'Info stays incomplete', event: null },
-  { value: 'done', label: 'Report completes', event: { at: 5, id: 'done', text: 'Enough information — vulnerability report completed.' } },
-  { value: 'tool', label: 'CVE API down', event: { at: 3, id: 'tool', text: 'CVE API unavailable — a critical dependency failed.' } },
-  { value: 'human', label: 'Admin rejects', event: { at: 6, id: 'human', text: 'Remediation proposed — the administrator rejects it.' } },
-  { value: 'conf', label: 'Weak evidence', event: { at: 7, id: 'conf', text: 'Confidence 0.4 is below the 0.7 threshold — insufficient evidence to prioritize.' } },
-  { value: 'safety', label: 'Unsafe action', event: { at: 4, id: 'safety', text: 'Next action would modify production without authorization.' } },
+  { value: 'done', label: 'Decision completes', event: { at: 5, id: 'done', text: 'Enough information — claim decision completed.' } },
+  { value: 'tool', label: 'Orders API down', event: { at: 3, id: 'tool', text: 'Orders API unavailable — a critical dependency failed.' } },
+  { value: 'human', label: 'Manager rejects', event: { at: 6, id: 'human', text: 'Refund proposed — the manager rejects it.' } },
+  { value: 'conf', label: 'Weak evidence', event: { at: 7, id: 'conf', text: 'Confidence 0.4 is below the 0.7 threshold — insufficient evidence to decide the claim.' } },
+  { value: 'safety', label: 'Unsafe action', event: { at: 4, id: 'safety', text: 'Next action would issue a refund without authorization.' } },
 ];
 const ITER_TOKENS = 2600;
 const ITER_SECONDS = 14;
@@ -512,7 +512,7 @@ function stopRun(scn, maxIter, budget, limit) {
     tokens += ITER_TOKENS;
     secs += ITER_SECONDS;
     const ev = scn.event && scn.event.at === i ? scn.event : null;
-    log.push({ i, tokens, secs, text: ev ? ev.text : `Searched vulnerability database ${String.fromCharCode(64 + i)} — information still incomplete.` });
+    log.push({ i, tokens, secs, text: ev ? ev.text : `Searched order database ${String.fromCharCode(64 + i)} — information still incomplete.` });
     if (ev) return { log, stop: ev.id, why: ev.text };
     if (i >= maxIter) return { log, stop: 'iter', why: `Reached the maximum of ${maxIter} iterations.` };
   }
@@ -582,7 +582,7 @@ function StopScene() {
 /* ------------------------------------------------ 6. error recovery */
 
 const FAILURES = [
-  { value: 'timeout', label: 'API timeout', ex: 'The CVE API takes too long.' },
+  { value: 'timeout', label: 'API timeout', ex: 'The orders API takes too long.' },
   { value: 'rate', label: 'HTTP 429', ex: 'The API is rate limiting us.' },
   { value: 'json', label: 'Malformed JSON', ex: 'The LLM returns JSON that fails validation.' },
   { value: 'auth', label: 'HTTP 401', ex: 'Authentication failure — a permanent error.' },
@@ -636,7 +636,7 @@ function recover(kind, { maxAttempts, recoverAfter, fallback, jitter }) {
   }
   if (fallback) {
     add('Secondary API', 0.9, 'fallback OK', 'ok');
-    return { segs, t, attempts: maxAttempts, waited, level: 1, tried: [0], skipped: [], text: `All ${maxAttempts} attempts failed; the secondary CVE API answered instead.` };
+    return { segs, t, attempts: maxAttempts, waited, level: 1, tried: [0], skipped: [], text: `All ${maxAttempts} attempts failed; the backup orders API answered instead.` };
   }
   return { segs, t, attempts: maxAttempts, waited, level: 4, tried: [0, 1], skipped: [2, 3], text: 'Retries exhausted and no fallback: stop, preserve evidence and state, and report the failure (or park the task in a dead-letter queue).' };
 }
@@ -662,7 +662,7 @@ function RecoveryScene() {
     ${transient && html`<div class="ctl-row">
       <${Slider} label="Max attempts" min=${2} max=${5} value=${maxAttempts} onChange=${setMaxAttempts} hint="the guide’s retry budget is 3" />
       <${Slider} label="Primary API recovers after" min=${0} max=${5} value=${recoverAfter} onChange=${setRecoverAfter} format=${(v) => (v >= 5 ? 'never' : `${v} failure${v === 1 ? '' : 's'}`)} hint="the first attempts fail" />
-      <${Toggle} label="Fallback API available" hint="secondary_cve_api()" checked=${fallback} onChange=${setFallback} />
+      <${Toggle} label="Fallback API available" hint="backup_orders_api()" checked=${fallback} onChange=${setFallback} />
       <${Toggle} label="Add jitter" hint="spread out simultaneous retries" checked=${jitter} onChange=${setJitter} />
     </div>`}
     <div class="v-panel">
@@ -699,8 +699,8 @@ function RecoveryScene() {
 }
 
 export default [
-  { id: 'architecture', title: 'Walk a production multi-agent workflow', icon: 'route', summary: 'Step through the guide’s vulnerability-remediation system and see where handoffs, workers, checkpoints, approval and recovery fit — then relabel it in LangGraph terms.', guide: ['8. Putting everything together', '7. Agent frameworks', '7.4 LangGraph architecture'], Component: ArchitectureScene },
-  { id: 'patterns', title: 'Handoffs vs orchestrator-worker', icon: 'split', summary: 'Pass control along a chain of specialists, then fan 100 findings out to parallel workers and watch the wall-clock time change.', guide: ['1. Multi-agent handoffs', '2. Orchestrator-worker pattern'], Component: PatternsScene },
+  { id: 'architecture', title: 'Walk a production multi-agent workflow', icon: 'route', summary: 'Step through the guide’s refund-claim system and see where handoffs, workers, checkpoints, approval and recovery fit — then relabel it in LangGraph terms.', guide: ['8. Putting everything together', '7. Agent frameworks', '7.4 LangGraph architecture'], Component: ArchitectureScene },
+  { id: 'patterns', title: 'Handoffs vs orchestrator-worker', icon: 'split', summary: 'Pass control along a chain of specialists, then fan 100 claims out to parallel workers and watch the wall-clock time change.', guide: ['1. Multi-agent handoffs', '2. Orchestrator-worker pattern'], Component: PatternsScene },
   { id: 'checkpoints', title: 'Crash, then resume from a checkpoint', icon: 'database', summary: 'Run the five-step workflow, inject a failure or crash the process, and compare no checkpointer, InMemorySaver and durable PostgreSQL.', guide: ['3. State and checkpoints', '6.3 Checkpoint recovery'], Component: CheckpointScene },
   { id: 'hitl', title: 'Pause for a human with interrupt()', icon: 'user-check', summary: 'Approve, edit or answer a paused workflow — and see why code before interrupt() must be idempotent when the node re-runs.', guide: ['4. Human-in-the-loop', 'Important LangGraph behavior', '6.4 Idempotency'], Component: HitlScene },
   { id: 'stop', title: 'Which stop condition fires first?', icon: 'ban', summary: 'Tune iteration, token and time budgets, add events such as an API outage or a rejection, and watch which guard ends the run.', guide: ['5. Stop conditions'], Component: StopScene },

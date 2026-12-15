@@ -24,14 +24,14 @@ const codeStyle = { maxHeight: 'none', fontSize: '12px', padding: '8px 10px', ma
 /* ------------------------------------------------ 1. big picture */
 
 const BIG_NODES = [
-  { id: 'user', x: 86, y: 100, w: 152, label: 'User request', sub: 'investigate a CVE', icon: 'user', tone: 'muted' },
+  { id: 'user', x: 86, y: 100, w: 152, label: 'User request', sub: 'rebook a flight', icon: 'user', tone: 'muted' },
   { id: 'context', x: 290, y: 100, w: 172, label: 'Context builder', sub: 'what the LLM sees', icon: 'layers', tone: 'accent' },
   { id: 'planner', x: 490, y: 100, w: 148, label: 'Planner', sub: 'split into tasks', icon: 'list-checks', tone: 'violet' },
   { id: 'llm', x: 700, y: 100, w: 164, label: 'LLM (ReAct)', sub: 'Thought → Action', icon: 'brain', tone: 'info' },
   { id: 'reflect', x: 905, y: 100, w: 150, label: 'Reflection', sub: 'verify findings', icon: 'scan-eye', tone: 'pink' },
   { id: 'stm', x: 290, y: 240, w: 186, h: 62, shape: 'cylinder', label: 'Short-term memory', sub: 'task state + messages', icon: 'database', tone: 'info' },
   { id: 'compact', x: 490, y: 240, w: 140, label: 'Compaction', sub: 'shrink history', icon: 'minimize', tone: 'warn' },
-  { id: 'tools', x: 700, y: 240, w: 172, label: 'Tool runtime', sub: 'vuln + asset APIs', icon: 'wrench', tone: 'orange' },
+  { id: 'tools', x: 700, y: 240, w: 172, label: 'Tool runtime', sub: 'booking + flight APIs', icon: 'wrench', tone: 'orange' },
   { id: 'ltm', x: 104, y: 370, w: 184, h: 62, shape: 'cylinder', label: 'Long-term memory', sub: 'reusable facts', icon: 'archive', tone: 'violet' },
   { id: 'report', x: 905, y: 370, w: 150, label: 'Final report', sub: 'for the analyst', icon: 'file-text', tone: 'ok' },
 ];
@@ -51,9 +51,9 @@ const BIG_EDGES = [
   { from: 'report', to: 'ltm', label: 'save reusable findings' },
 ];
 const BIG_STEPS = [
-  { title: 'Context engineering: load what matters', nodes: ['user', 'context', 'ltm'], edges: ['user>context', 'ltm>context'], body: 'The goal arrives: investigate a vulnerability, identify affected assets, find remediation options, prepare a report. The context builder combines it with system instructions, tool definitions and relevant memories.' },
-  { title: 'Planning: break the goal into tasks', nodes: ['context', 'planner'], edges: ['context>planner'], body: 'A planner turns the goal into smaller ordered tasks — fetch vulnerability details, identify the affected CI, check remediation — each with a status the runtime can update.' },
-  { title: 'Tool calling: request an action', nodes: ['planner', 'llm', 'tools'], edges: ['planner>llm', 'llm>tools'], body: 'For the next task the LLM emits a structured tool call (a name plus JSON arguments). Your runtime — not the model — validates it and calls the vulnerability or asset API.' },
+  { title: 'Context engineering: load what matters', nodes: ['user', 'context', 'ltm'], edges: ['user>context', 'ltm>context'], body: 'The goal arrives: investigate a cancelled flight, identify affected passengers, find rebooking options, prepare a report. The context builder combines it with system instructions, tool definitions and relevant memories.' },
+  { title: 'Planning: break the goal into tasks', nodes: ['context', 'planner'], edges: ['context>planner'], body: 'A planner turns the goal into smaller ordered tasks — fetch booking details, check the flight status, find an alternative flight — each with a status the runtime can update.' },
+  { title: 'Tool calling: request an action', nodes: ['planner', 'llm', 'tools'], edges: ['planner>llm', 'llm>tools'], body: 'For the next task the LLM emits a structured tool call (a name plus JSON arguments). Your runtime — not the model — validates it and calls the booking or flight API.' },
   { title: 'Agent loop: observe, then decide again', nodes: ['tools', 'llm'], edges: ['tools>llm'], body: 'The tool result comes back as an observation. The LLM reads it and decides whether to call another tool or finish. The loop repeats until a stop condition is met.' },
   { title: 'ReAct: Thought → Action → Observation', nodes: ['llm', 'tools'], edges: ['llm>tools', 'tools>llm'], body: 'Each pass of the loop alternates reasoning with acting, so every next action can depend on what the previous observation revealed.' },
   { title: 'Short-term memory: track progress', nodes: ['llm', 'stm', 'context'], edges: ['llm>stm', 'stm>context'], body: 'Messages, tool results and task status live in thread-scoped state (a LangGraph checkpointer) and are fed into the next call, so the agent knows what it has already done.' },
@@ -204,8 +204,8 @@ function ToolCallingScene() {
 
 const REACT_SCENARIOS = [
   { value: 'gujarat', label: 'Capital of Gujarat', question: 'What is the population of the capital of Gujarat?' },
-  { value: 'cve', label: 'CVE patch check', question: 'Find the latest information for CVE-2025-12345 and check whether a patch is available.' },
-  { value: 'failing', label: 'Failing API', question: 'Same CVE request — but the vendor advisory API keeps timing out.' },
+  { value: 'flight', label: 'Flight and seats', question: 'Find the latest status of flight BL 482 and check whether a later flight has free seats.' },
+  { value: 'failing', label: 'Failing API', question: 'Same flight request — but the flight-search API keeps timing out.' },
 ];
 
 const KIND = {
@@ -229,22 +229,22 @@ function reactTrace(kind, { limit, maxIter, detectLoops }) {
       { k: 'F', text: 'Gandhinagar is the capital of Gujarat. Its population is … (check the census year and geographic definition before quoting a figure).' },
     ];
   }
-  if (kind === 'cve') {
+  if (kind === 'flight') {
     return [
-      { k: 'T', text: 'I need vulnerability information.' },
-      { k: 'A', text: 'search_vulnerability_db("CVE-2025-12345")' },
-      { k: 'O', text: 'CVE details retrieved.' },
-      { k: 'T', text: 'I need patch information.' },
-      { k: 'A', text: 'search_vendor_advisory("CVE-2025-12345")' },
-      { k: 'O', text: 'Patch version identified.' },
+      { k: 'T', text: 'I need the flight’s status.' },
+      { k: 'A', text: 'get_flight_status("BL 482")' },
+      { k: 'O', text: 'BL 482 is cancelled.' },
+      { k: 'T', text: 'I need a later flight with free seats.' },
+      { k: 'A', text: 'search_flights(origin="Lisbon", destination="Amsterdam", after="10:15")' },
+      { k: 'O', text: 'BL 486 at 12:40 has 4 free seats.' },
       { k: 'T', text: 'I have enough information.' },
-      { k: 'F', text: 'Final response: CVE summary plus the patched version.' },
+      { k: 'F', text: 'Final response: BL 482 is cancelled; BL 486 at 12:40 has 4 free seats.' },
     ];
   }
   const out = [
-    { k: 'T', text: 'I need vulnerability information.' },
-    { k: 'A', text: 'search_vulnerability_db("CVE-2025-12345")' },
-    { k: 'O', text: 'CVE details retrieved.' },
+    { k: 'T', text: 'I need the flight’s status.' },
+    { k: 'A', text: 'get_flight_status("BL 482")' },
+    { k: 'O', text: 'BL 482 is cancelled.' },
   ];
   const cap = limit ? maxIter : 20;
   let iter = 1;
@@ -256,12 +256,12 @@ function reactTrace(kind, { limit, maxIter, detectLoops }) {
     }
     if (iter >= cap) {
       out.push(limit
-        ? { k: 'S', text: `Maximum of ${maxIter} iterations reached. Return what is known and say the patch status is unknown.` }
+        ? { k: 'S', text: `Maximum of ${maxIter} iterations reached. Return what is known and say the seat availability is unknown.` }
         : { k: 'S', text: 'Still looping after 20 iterations — nothing stops it. Every retry burns tokens, time and API quota.', runaway: true });
       break;
     }
-    out.push({ k: 'T', text: fails ? 'That call failed. Try the advisory again.' : 'I need patch information.' });
-    out.push({ k: 'A', text: 'search_vendor_advisory("CVE-2025-12345")' });
+    out.push({ k: 'T', text: fails ? 'That call failed. Try the flight search again.' : 'I need a later flight with free seats.' });
+    out.push({ k: 'A', text: 'search_flights(origin="Lisbon", destination="Amsterdam", after="10:15")' });
     out.push({ k: 'O', text: 'Error: request timed out.', err: true });
     iter += 1;
     fails += 1;
@@ -378,20 +378,20 @@ const HIER = [
   { goal: 'Generation', tasks: ['Context construction', 'LLM generation', 'Evaluation'] },
 ];
 const PLAN_TOTAL = { fixed: 4, dynamic: 3, hier: 9 };
-const PLAN_GOAL = { fixed: 'Generate a customer order report', dynamic: 'Investigate a vulnerability', hier: 'Build a RAG application' };
+const PLAN_GOAL = { fixed: 'Generate a customer order report', dynamic: 'Rebook a cancelled flight', hier: 'Build a RAG application' };
 
-function planRows(type, done, running, patch) {
+function planRows(type, done, running, seat) {
   const st = (i) => (i < done ? 'done' : i === done && running ? 'running' : 'pending');
   if (type === 'fixed') return FIXED_TASKS.map((t, i) => ({ key: t, depth: 0, task: t, status: st(i) }));
   if (type === 'dynamic') {
     const rows = [
-      { key: 'a', depth: 0, task: 'Search vulnerability', status: st(0) },
-      { key: 'b', depth: 0, task: 'Check patch availability', status: st(1) },
+      { key: 'a', depth: 0, task: 'Check flight status', status: st(0) },
+      { key: 'b', depth: 0, task: 'Search later flights', status: st(1) },
     ];
-    if (done < 2) rows.push({ key: 'c', depth: 1, task: 'If a patch exists → retrieve patch instructions, else → search for mitigation alternatives', status: 'waiting' });
+    if (done < 2) rows.push({ key: 'c', depth: 1, task: 'If a seat exists → hold the seat, else → search for alternative routes', status: 'waiting' });
     else {
-      rows.push({ key: 'yes', depth: 1, task: 'Patch found → retrieve patch instructions', status: patch ? st(2) : 'skipped' });
-      rows.push({ key: 'no', depth: 1, task: 'No patch → search for mitigation alternatives', status: patch ? 'skipped' : st(2) });
+      rows.push({ key: 'yes', depth: 1, task: 'Seat found → hold the seat', status: seat ? st(2) : 'skipped' });
+      rows.push({ key: 'no', depth: 1, task: 'No seat → search for alternative routes', status: seat ? 'skipped' : st(2) });
     }
     return rows;
   }
@@ -411,7 +411,7 @@ function planRows(type, done, running, patch) {
 
 function PlanPanel() {
   const [type, setType] = useState('dynamic');
-  const [patch, setPatch] = useState(true);
+  const [seat, setSeat] = useState(true);
   const [done, setDone] = useState(0);
   const [running, setRunning] = useState(false);
   const total = PLAN_TOTAL[type];
@@ -422,13 +422,13 @@ function PlanPanel() {
     } else setDone(done + 1);
   }, running ? 850 : null);
   const reset = () => { setDone(0); setRunning(false); };
-  const rows = planRows(type, done, running, patch);
+  const rows = planRows(type, done, running, seat);
   const meta = PLAN_TYPES.find((p) => p.value === type);
   return html`<div class="v-panel v-stack" style=${{ alignContent: 'start' }}>
     <p class="v-panel__title" style=${{ margin: 0 }}><${Icon} name="list-checks" size=${14} /> Planning looks forward</p>
     <${Segmented} size="sm" label="Plan type" value=${type} onChange=${(v) => { setType(v); reset(); }} options=${PLAN_TYPES.map((p) => ({ value: p.value, label: p.label }))} />
     <p class="v-small v-muted" style=${{ margin: 0 }}>${meta.note}</p>
-    ${type === 'dynamic' && html`<${Toggle} label="Vendor patch exists" hint="what step 2 will observe" checked=${patch} onChange=${(v) => { setPatch(v); reset(); }} />`}
+    ${type === 'dynamic' && html`<${Toggle} label="Later flight has seats" hint="what step 2 will observe" checked=${seat} onChange=${(v) => { setSeat(v); reset(); }} />`}
     <div style=${{ border: '1px solid var(--border)', borderRadius: '10px', background: 'var(--surface)', padding: '8px 10px' }}>
       <div class="v-mono v-muted" style=${{ fontSize: '12px', marginBottom: '6px' }}>goal: “${PLAN_GOAL[type]}”</div>
       <div style=${{ display: 'grid', gap: '5px' }} aria-live="polite">
@@ -659,15 +659,15 @@ const TECHNIQUES = [
   { value: 'external', label: 'Externalize' },
 ];
 const iterSize = (i) => 1100 + ((i * 389) % 600);
-const ITER_WHAT = ['', 'vulnerability information', 'affected products', 'CVSS score', 'vendor advisory', 'patch version'];
+const ITER_WHAT = ['', 'booking details', 'connecting flight', 'flight status', 'later flights', 'seat availability'];
 const iterLabel = (i) => `Retrieved ${ITER_WHAT[i] || 'additional metadata'}`;
 const CW_FACTS = [
-  { id: 'objective', label: 'Objective: investigate CVE-2025-12345', src: 'user' },
-  { id: 'constraint', label: 'Constraint: don’t assume assets are patched', src: 'user' },
-  { id: 'products', label: 'Affected products: A and B', src: 2 },
-  { id: 'severity', label: 'Severity: Critical', src: 3 },
-  { id: 'advisory', label: 'Vendor advisory: retrieved', src: 4 },
-  { id: 'patch', label: 'Patch: version 4.2.1', src: 5 },
+  { id: 'objective', label: 'Objective: rebook booking BK-10045', src: 'user' },
+  { id: 'constraint', label: 'Constraint: don’t assume the passenger accepted the new flight', src: 'user' },
+  { id: 'connection', label: 'Connection: BL 911 to Oslo at 18:30', src: 2 },
+  { id: 'status', label: 'BL 482 status: cancelled', src: 3 },
+  { id: 'later', label: 'Later flights: retrieved', src: 4 },
+  { id: 'seat', label: 'Alternative: BL 486 at 12:40, 4 seats', src: 5 },
   { id: 'security', label: 'Security rules and authorization limits', src: 'pinned' },
 ];
 const CW_START = { n: 0, firstRaw: 1, userKept: true, summary: null, note: '' };
@@ -728,25 +728,25 @@ function summaryText(s, technique) {
   const done = s.summary.upTo ? `iterations 1–${s.summary.upTo}` : 'none yet';
   if (technique === 'state') {
     const findings = {};
-    if (has('severity')) findings.severity = 'Critical';
-    if (has('products')) findings.affected = 'Product A, Product B';
-    if (has('patch')) findings.patch_version = '4.2.1';
-    return JSON.stringify({ goal: has('objective') ? 'Investigate CVE-2025-12345' : null, completed_steps: [done], findings, pending_steps: ['Validate affected assets', 'Generate report'] }, null, 2);
+    if (has('status')) findings.flight_status = 'Cancelled';
+    if (has('connection')) findings.connection = 'BL 911 18:30';
+    if (has('seat')) findings.alternative = 'BL 486 12:40';
+    return JSON.stringify({ goal: has('objective') ? 'Rebook booking BK-10045' : null, completed_steps: [done], findings, pending_steps: ['Check connecting flight BL 911', 'Generate report'] }, null, 2);
   }
   if (technique === 'external') {
     return [
       `Full tool outputs → PostgreSQL table "findings" (${done})`,
-      'Notes → artifacts/cve-2025-12345.md',
+      'Notes → artifacts/bk-10045.md',
       `In context: ${has('objective') ? 'goal, ' : ''}key findings, pending steps + these references`,
     ].join('\n');
   }
-  const f = [has('severity') && 'Severity: Critical', has('products') && 'Affected products: A and B', has('advisory') && 'Vendor advisory: retrieved', has('patch') && 'Patch: 4.2.1'].filter(Boolean);
+  const f = [has('status') && 'BL 482: cancelled', has('connection') && 'Connection: BL 911 at 18:30', has('later') && 'Later flights: retrieved', has('seat') && 'Alternative: BL 486 at 12:40'].filter(Boolean);
   return [
-    has('objective') ? 'TASK: Investigate CVE-2025-12345.' : 'TASK: ??? (objective was lost)',
+    has('objective') ? 'TASK: Rebook booking BK-10045.' : 'TASK: ??? (objective was lost)',
     `FINDINGS: ${f.length ? f.join('; ') : 'none yet'}`,
     `COMPLETED: ${done}`,
-    'PENDING: validate affected assets; prepare remediation recommendation',
-    has('constraint') && 'IMPORTANT: Do not assume all affected assets have been patched.',
+    'PENDING: check that BL 486 lands in time for BL 911; prepare rebooking recommendation',
+    has('constraint') && 'IMPORTANT: Do not assume the passenger has accepted the new flight.',
   ].filter(Boolean).join('\n');
 }
 
@@ -854,7 +854,7 @@ function CompactionPanel() {
           <div><${Badge} tone="accent">pinned<//> System instructions + security rules</div>
           <div><${Badge} tone="muted">tools<//> Tool definitions</div>
           ${s.userKept
-            ? html`<div><${Badge} tone="ok">user<//> “Investigate CVE-2025-12345 … don’t assume assets are patched.”</div>`
+            ? html`<div><${Badge} tone="ok">user<//> “Rebook booking BK-10045 … don’t assume the passenger accepted the new flight.”</div>`
             : !s.summary && html`<div class="v-muted"><${Badge} tone="bad">dropped<//> The original request is gone.</div>`}
           ${s.summary && html`<div><${Badge} tone="warn">summary<//> ${TECHNIQUES.find((t) => t.value === technique).label} — ${fmtInt(CW_SUMMARY[technique])} tokens
             <pre class="v-code" style=${codeStyle}>${summaryText(s, technique)}</pre></div>`}
@@ -890,9 +890,9 @@ function ContextScene() {
 }
 
 export default [
-  { id: 'big-picture', title: 'Follow one agent run end to end', icon: 'route', summary: 'Step through the guide’s vulnerability-investigation agent and see where each building block — context, planning, tools, memory, reflection, compaction — does its job.', guide: ['1. Understanding the big picture', '11. How these concepts work together', '12. Understanding LangGraph'], Component: BigPictureScene },
+  { id: 'big-picture', title: 'Follow one agent run end to end', icon: 'route', summary: 'Step through the guide’s flight-rebooking agent and see where each building block — context, planning, tools, memory, reflection, compaction — does its job.', guide: ['1. Understanding the big picture', '11. How these concepts work together', '12. Understanding LangGraph'], Component: BigPictureScene },
   { id: 'tool-calling', title: 'Tool calling: the model asks, your app executes', icon: 'wrench', summary: 'Step through the guide’s weather example, then remove the schema or leave out the city to see why your application validates every call.', guide: ['2. Tool Calling', 'How does the model know which tool to call?'], Component: ToolCallingScene },
-  { id: 'react', title: 'ReAct inside the agent loop', icon: 'repeat', summary: 'Play Thought → Action → Observation traces from the guide, then break the advisory API and see which guard stops a runaway loop.', guide: ['3. Agent Loops', '4. ReAct', 'What makes an agent loop production-ready?'], Component: ReActScene },
+  { id: 'react', title: 'ReAct inside the agent loop', icon: 'repeat', summary: 'Play Thought → Action → Observation traces from the guide, then break the flight-search API and see which guard stops a runaway loop.', guide: ['3. Agent Loops', '4. ReAct', 'What makes an agent loop production-ready?'], Component: ReActScene },
   { id: 'plan-reflect', title: 'Plan forward, reflect backward', icon: 'list-checks', summary: 'Execute fixed, dynamic and hierarchical plans, then let the agent critique its pgvector-vs-Pinecone draft against an evaluator threshold.', guide: ['5. Planning', '6. Reflection'], Component: PlanReflectScene },
   { id: 'memory', title: 'Short-term vs long-term memory', icon: 'history', summary: 'Toggle each memory type and move from today’s thread to next week’s to see what the model receives — and what it has to ask again.', guide: ['7. Short-term Memory', '8. Long-term Memory'], Component: MemoryScene },
   { id: 'context', title: 'Engineer the context, then compact it', icon: 'layers', summary: 'Pick how much retrieved text reaches the model, then run a 30-iteration investigation and compare compaction with truncation.', guide: ['9. Context Engineering', '10. Context Compaction'], Component: ContextScene },

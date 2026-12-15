@@ -28,13 +28,13 @@ function mulberry32(seed) {
 /* ------------------------------------------------ 1. the production architecture */
 
 const SYS_NODES = [
-  { id: 'user', x: 95, y: 84, w: 170, label: 'User request', sub: 'investigate vulns', icon: 'user', tone: 'muted' },
+  { id: 'user', x: 95, y: 84, w: 170, label: 'User request', sub: 'reorder Friday lunch', icon: 'user', tone: 'muted' },
   { id: 'api', x: 300, y: 84, w: 170, label: 'API gateway', sub: 'auth · request ID', icon: 'shield', tone: 'info' },
   { id: 'queue', x: 505, y: 84, w: 170, h: 58, label: 'Message queue', sub: 'durable tasks', icon: 'inbox', tone: 'orange', shape: 'cylinder' },
   { id: 'worker', x: 710, y: 84, w: 170, label: 'Agent worker', sub: 'context + state', icon: 'cog', tone: 'violet' },
   { id: 'research', x: 930, y: 84, w: 170, label: 'Research agent', sub: 'RAG retrieval', icon: 'file-search', tone: 'accent' },
-  { id: 'analysis', x: 930, y: 164, w: 170, label: 'Analysis agent', sub: 'risk analysis', icon: 'brain', tone: 'accent' },
-  { id: 'incident', x: 930, y: 244, w: 170, label: 'Incident agent', sub: 'ServiceNow tools', icon: 'wrench', tone: 'accent' },
+  { id: 'analysis', x: 930, y: 164, w: 170, label: 'Analysis agent', sub: 'order history', icon: 'brain', tone: 'accent' },
+  { id: 'order', x: 930, y: 244, w: 170, label: 'Order agent', sub: 'QuickBite tools', icon: 'wrench', tone: 'accent' },
   { id: 'summary', x: 930, y: 324, w: 170, label: 'Summary agent', sub: 'final response', icon: 'file-text', tone: 'accent' },
   { id: 'tool', x: 710, y: 244, w: 170, label: 'Idempotent tool', sub: 'key: req-123', icon: 'key-round', tone: 'ok' },
   { id: 'store', x: 710, y: 324, w: 170, h: 58, label: 'Result storage', sub: 'status · results', icon: 'database', tone: 'blue', shape: 'cylinder' },
@@ -49,20 +49,20 @@ const SYS_EDGES = [
   { from: 'queue', to: 'worker' },
   { from: 'worker', to: 'research' },
   { from: 'research', to: 'analysis' },
-  { from: 'analysis', to: 'incident' },
-  { from: 'incident', to: 'tool' },
-  { from: 'incident', to: 'summary' },
+  { from: 'analysis', to: 'order' },
+  { from: 'order', to: 'tool' },
+  { from: 'order', to: 'summary' },
   { from: 'summary', to: 'store' },
   { from: 'store', to: 'done' },
 ];
-const ALL_STAGES = ['user', 'api', 'queue', 'worker', 'research', 'analysis', 'incident', 'summary', 'tool', 'store', 'done'];
+const ALL_STAGES = ['user', 'api', 'queue', 'worker', 'research', 'analysis', 'order', 'summary', 'tool', 'store', 'done'];
 const SYS_STEPS = [
-  { title: 'The user submits a task', nodes: ['user', 'api'], edges: ['user>api'], body: '“Investigate critical vulnerabilities.” The API gateway authenticates the user, validates the request and attaches a request ID that every later log line and span will carry.' },
+  { title: 'The user submits a task', nodes: ['user', 'api'], edges: ['user>api'], body: '“Re-order my usual Friday lunch.” The API gateway authenticates the user, validates the request and attaches a request ID that every later log line and span will carry.' },
   { title: 'Queue it and acknowledge immediately', nodes: ['user', 'api', 'queue'], edges: ['api>queue', 'api>user'], body: 'The task is persisted to a message queue and the API returns {"task_id": …, "status": "queued"} at once — nobody waits on an HTTP request while agents work.' },
   { title: 'A worker picks the task up', nodes: ['queue', 'worker'], edges: ['queue>worker'], body: 'An independent worker consumes the task, loads the conversation context, restores state from a checkpoint and applies the token budget — context management.' },
-  { title: 'Agents do the work', nodes: ['worker', 'research', 'analysis'], edges: ['worker>research', 'research>analysis'], body: 'The research agent retrieves documents (RAG) and the analysis agent assesses risk. Every LLM call adds tokens, latency and cost.' },
-  { title: 'Side effects go through an idempotent tool', nodes: ['analysis', 'incident', 'tool'], edges: ['analysis>incident', 'incident>tool'], body: 'Creating a ServiceNow incident changes the outside world. With an idempotency key, a retried call returns the existing incident instead of creating a duplicate.' },
-  { title: 'Summarize and store the result', nodes: ['incident', 'summary', 'store'], edges: ['incident>summary', 'summary>store'], body: 'The summary agent writes the final answer. Task status, results and conversation state are stored, then the queue message is acknowledged.' },
+  { title: 'Agents do the work', nodes: ['worker', 'research', 'analysis'], edges: ['worker>research', 'research>analysis'], body: 'The research agent retrieves documents (RAG) and the analysis agent checks the order history. Every LLM call adds tokens, latency and cost.' },
+  { title: 'Side effects go through an idempotent tool', nodes: ['analysis', 'order', 'tool'], edges: ['analysis>order', 'order>tool'], body: 'Placing a QuickBite order changes the outside world and charges a card. With an idempotency key, a retried call returns the existing order instead of placing a duplicate.' },
+  { title: 'Summarize and store the result', nodes: ['order', 'summary', 'store'], edges: ['order>summary', 'summary>store'], body: 'The summary agent writes the final answer. Task status, results and conversation state are stored, then the queue message is acknowledged.' },
   { title: 'The user receives the result', nodes: ['store', 'done'], edges: ['store>done'], body: 'The client polls with its task ID or receives the result over a WebSocket or Server-Sent Events.' },
   { title: 'Observability spans every stage', nodes: ['obs', ...ALL_STAGES], edges: [], body: 'Logs say what happened, metrics say how often and how much, and traces show the whole path — tool executions, token usage, errors and latency at each step.' },
   { title: 'Cost optimization spans every stage', nodes: ['cost', ...ALL_STAGES], edges: [], body: 'Model routing, caching, token budgets, batch processing and cost tracking keep the cost of each successful request under control without hurting quality.' },
@@ -429,16 +429,16 @@ function QueueScene() {
 
 /* ------------------------------------------------ 4. idempotent tools */
 
-const LANE_TONE = { Agent: 'accent', Tool: 'info', ServiceNow: 'violet', Network: 'bad', Queue: 'orange', 'Worker A': 'blue', 'Worker B': 'pink', Store: 'ok' };
+const LANE_TONE = { Agent: 'accent', Tool: 'info', QuickBite: 'violet', Network: 'bad', Queue: 'orange', 'Worker A': 'blue', 'Worker B': 'pink', Store: 'ok' };
 
 function runIdempotency(scenario, useKey, sameKey, atomic) {
   const events = [];
-  const incidents = [];
+  const orders = [];
   const store = new Map();
-  const push = (lane, text, mood) => events.push({ lane, text, mood, count: incidents.length });
+  const push = (lane, text, mood) => events.push({ lane, text, mood, count: orders.length });
   const create = (by) => {
-    const id = `INC${1001 + incidents.length}`;
-    incidents.push({ id, by });
+    const id = `QB-${1001 + orders.length}`;
+    orders.push({ id, by });
     return id;
   };
   if (scenario === 'timeout') {
@@ -448,50 +448,50 @@ function runIdempotency(scenario, useKey, sameKey, atomic) {
         return store.get(key);
       }
       if (key) push('Tool', `${key} not seen → execute`);
-      const inc = create(who);
-      push('ServiceNow', `${inc} created`, incidents.length > 1 ? 'bad' : 'ok');
+      const order = create(who);
+      push('QuickBite', `${order} placed`, orders.length > 1 ? 'bad' : 'ok');
       if (key) {
-        store.set(key, inc);
-        push('Tool', `save ${key} → ${inc}`);
+        store.set(key, order);
+        push('Tool', `save ${key} → ${order}`);
       }
-      return inc;
+      return order;
     };
     const k1 = useKey ? 'req-123' : null;
-    push('Agent', `create_incident(${k1 ? 'idempotency_key="req-123"' : 'no key'})`);
+    push('Agent', `place_order(${k1 ? 'idempotency_key="req-123"' : 'no key'})`);
     call('first call', k1);
     push('Network', 'response lost — the agent sees a timeout', 'bad');
     const k2 = useKey ? (sameKey ? 'req-123' : 'req-456') : null;
     push('Agent', `assumes failure → retries (${k2 ? `key "${k2}"` : 'no key'})`, 'warn');
-    const inc = call('retry', k2);
-    push('Agent', `receives ${inc}`, incidents.length > 1 ? 'bad' : 'ok');
+    const order = call('retry', k2);
+    push('Agent', `receives ${order}`, orders.length > 1 ? 'bad' : 'ok');
   } else {
     push('Queue', 'delivers the same task twice (at-least-once delivery)', 'warn');
     if (!useKey) {
-      push('ServiceNow', `${create('Worker A')} created by Worker A`);
-      push('ServiceNow', `${create('Worker B')} created by Worker B`, 'bad');
+      push('QuickBite', `${create('Worker A')} placed by Worker A`);
+      push('QuickBite', `${create('Worker B')} placed by Worker B`, 'bad');
     } else if (!atomic) {
       push('Worker A', 'look up req-123 → not found');
       push('Worker B', 'look up req-123 → not found (A has not saved yet)', 'warn');
-      push('ServiceNow', `${create('Worker A')} created by Worker A`);
-      push('ServiceNow', `${create('Worker B')} created by Worker B`, 'bad');
+      push('QuickBite', `${create('Worker A')} placed by Worker A`);
+      push('QuickBite', `${create('Worker B')} placed by Worker B`, 'bad');
       push('Store', 'both save req-123 — too late, the duplicate exists', 'bad');
     } else {
       push('Worker A', 'INSERT req-123 (status = in_progress) ✓');
       push('Worker B', 'INSERT req-123 → unique-constraint violation → wait', 'ok');
-      const inc = create('Worker A');
-      push('ServiceNow', `${inc} created by Worker A`, 'ok');
-      push('Store', `req-123 → ${inc} (status = done)`);
-      push('Worker B', `returns the stored result ${inc}`, 'ok');
+      const order = create('Worker A');
+      push('QuickBite', `${order} placed by Worker A`, 'ok');
+      push('Store', `req-123 → ${order} (status = done)`);
+      push('Worker B', `returns the stored result ${order}`, 'ok');
     }
   }
-  return { events, incidents };
+  return { events, orders };
 }
 
 const TOOL_OPS = [
-  { id: 'get', label: 'Get incident details', need: 'Naturally idempotent', tone: 'ok', outcome: 'Three reads return the same incident — no side effects.' },
+  { id: 'get', label: 'Get order details', need: 'Naturally idempotent', tone: 'ok', outcome: 'Three reads return the same order — no side effects.' },
   { id: 'search', label: 'Search knowledge articles', need: 'Naturally idempotent', tone: 'ok', outcome: 'Three identical result lists — nothing changes.' },
-  { id: 'close', label: 'Update incident state to Closed', need: 'Can be idempotent', tone: 'info', outcome: 'Closed after the first call and still Closed after the third — same final state.' },
-  { id: 'create', label: 'Create incident', need: 'Requires protection', tone: 'warn', outcome: 'INC1001, INC1002 and INC1003 — three incidents for one request.' },
+  { id: 'close', label: 'Update order status to Cancelled', need: 'Can be idempotent', tone: 'info', outcome: 'Cancelled after the first call and still Cancelled after the third — same final state.' },
+  { id: 'create', label: 'Place order', need: 'Requires protection', tone: 'warn', outcome: 'QB-1001, QB-1002 and QB-1003 — three orders for one request.' },
   { id: 'email', label: 'Send email', need: 'Protect against duplicate sends', tone: 'warn', outcome: 'The recipient gets the same email three times.' },
   { id: 'pay', label: 'Make payment', need: 'Critical', tone: 'bad', outcome: 'The customer is charged three times.' },
   { id: 'delete', label: 'Delete resource', need: 'Requires careful design', tone: 'warn', outcome: 'The first call deletes; the retries find nothing to delete — design what “already deleted” should return.' },
@@ -508,17 +508,17 @@ function IdempotencyScene() {
   const total = run.events.length;
   const visible = Math.min(shown, total);
   const count = visible ? run.events[visible - 1].count : 0;
-  const final = run.incidents.length;
+  const final = run.orders.length;
   const change = (fn) => (v) => {
     fn(v);
     setShown(Infinity);
   };
   const opInfo = TOOL_OPS.find((o) => o.id === op);
   let verdict;
-  if (final === 1) verdict = { tone: 'ok', icon: 'check-circle', title: 'One logical request → one incident.', text: scenario === 'timeout' ? 'The retry carried the same idempotency key, so the tool returned the stored result instead of executing again.' : 'The unique constraint let only one worker reserve the key; the other returned the stored result.' };
+  if (final === 1) verdict = { tone: 'ok', icon: 'check-circle', title: 'One logical request → one order.', text: scenario === 'timeout' ? 'The retry carried the same idempotency key, so the tool returned the stored result instead of executing again.' : 'The unique constraint let only one worker reserve the key; the other returned the stored result.' };
   else if (scenario === 'timeout' && useKey && !sameKey) verdict = { tone: 'bad', icon: 'x-circle', title: 'Duplicate — the retry used a new key.', text: 'A new key means a new operation. Generate the key once per logical operation and reuse it on every retry.' };
   else if (scenario === 'dup' && useKey) verdict = { tone: 'bad', icon: 'x-circle', title: 'Duplicate despite the key.', text: 'Check-then-insert is a race: both workers passed the lookup before either saved. Use a unique constraint or reservation in the same transaction.' };
-  else verdict = { tone: 'bad', icon: 'x-circle', title: 'One logical request created two incidents.', text: 'Without an idempotency key the tool cannot tell a retry from a new request.' };
+  else verdict = { tone: 'bad', icon: 'x-circle', title: 'One logical request placed two orders.', text: 'Without an idempotency key the tool cannot tell a retry from a new request.' };
 
   return html`<div class="v-stack">
     <div class="ctl-row">
@@ -557,9 +557,9 @@ function IdempotencyScene() {
       </div>
       <div class="v-stack">
         <div class="v-panel">
-          <p class="v-panel__title"><${Icon} name="database" size=${14} /> ServiceNow incidents for this one request</p>
+          <p class="v-panel__title"><${Icon} name="database" size=${14} /> QuickBite orders for this one request</p>
           <div class="v-row" style=${{ minHeight: '34px' }}>
-            ${run.incidents.slice(0, count).map((inc, i) => html`<span key=${inc.id} class="v-chip is-on" style=${{ '--tone': i ? 'var(--bad)' : 'var(--ok)' }}>${inc.id}<span class="v-small" style=${{ color: 'var(--text-2)' }}>${inc.by}</span></span>`)}
+            ${run.orders.slice(0, count).map((order, i) => html`<span key=${order.id} class="v-chip is-on" style=${{ '--tone': i ? 'var(--bad)' : 'var(--ok)' }}>${order.id}<span class="v-small" style=${{ color: 'var(--text-2)' }}>${order.by}</span></span>`)}
             ${count === 0 && html`<span class="v-small v-muted">none yet</span>`}
           </div>
         </div>
@@ -588,21 +588,21 @@ const MODEL = 'gpt-4.1-mini';
 function buildTrace(fail) {
   const spans = [
     { id: 'orch', name: 'Orchestrator agent', depth: 1, start: 0, dur: 500, kind: 'llm', attrs: { model: MODEL, input_tokens: 1200, output_tokens: 350 } },
-    { id: 'aws', name: 'AWS search tool', depth: 1, start: 500, dur: 2000, kind: 'tool', attrs: { tool: 'aws_search', assets_scanned: 412 } },
-    { id: 'vuln', name: 'Vulnerability analysis', depth: 1, start: 2500, dur: 6000, kind: 'llm', attrs: { model: MODEL, input_tokens: 9800, output_tokens: 1400 } },
+    { id: 'status', name: 'Restaurant status tool', depth: 1, start: 500, dur: 2000, kind: 'tool', attrs: { tool: 'restaurant_status', restaurant: 'Pasta Place' } },
+    { id: 'history', name: 'Order history analysis', depth: 1, start: 2500, dur: 6000, kind: 'llm', attrs: { model: MODEL, input_tokens: 9800, output_tokens: 1400 } },
   ];
   let t = 8500;
   if (fail) {
-    spans.push({ id: 'risk', name: 'Risk classification', depth: 1, start: t, dur: 8000, kind: 'llm', attrs: { model: MODEL, retries: 1, status: 'ok after retry' } });
-    spans.push({ id: 'risk-1', name: 'LLM call · attempt 1', depth: 2, start: t, dur: 5000, kind: 'error', attrs: { error: 'timeout', status: 'error' } });
-    spans.push({ id: 'risk-w', name: 'retry backoff', depth: 2, start: t + 5000, dur: 1000, kind: 'wait', attrs: { backoff_ms: 1000 } });
-    spans.push({ id: 'risk-2', name: 'LLM call · attempt 2', depth: 2, start: t + 6000, dur: 2000, kind: 'llm', attrs: { model: MODEL, input_tokens: 2100, output_tokens: 300 } });
+    spans.push({ id: 'menu', name: 'Menu matching', depth: 1, start: t, dur: 8000, kind: 'llm', attrs: { model: MODEL, retries: 1, status: 'ok after retry' } });
+    spans.push({ id: 'menu-1', name: 'LLM call · attempt 1', depth: 2, start: t, dur: 5000, kind: 'error', attrs: { error: 'timeout', status: 'error' } });
+    spans.push({ id: 'menu-w', name: 'retry backoff', depth: 2, start: t + 5000, dur: 1000, kind: 'wait', attrs: { backoff_ms: 1000 } });
+    spans.push({ id: 'menu-2', name: 'LLM call · attempt 2', depth: 2, start: t + 6000, dur: 2000, kind: 'llm', attrs: { model: MODEL, input_tokens: 2100, output_tokens: 300 } });
     t += 8000;
   } else {
-    spans.push({ id: 'risk', name: 'Risk classification', depth: 1, start: t, dur: 3000, kind: 'llm', attrs: { model: MODEL, input_tokens: 2100, output_tokens: 300 } });
+    spans.push({ id: 'menu', name: 'Menu matching', depth: 1, start: t, dur: 3000, kind: 'llm', attrs: { model: MODEL, input_tokens: 2100, output_tokens: 300 } });
     t += 3000;
   }
-  spans.push({ id: 'inc', name: 'Incident creation tool', depth: 1, start: t, dur: 3000, kind: 'tool', attrs: { tool: 'servicenow.create_incident', idempotency_key: 'req-123' } });
+  spans.push({ id: 'order', name: 'Order placement tool', depth: 1, start: t, dur: 3000, kind: 'tool', attrs: { tool: 'quickbite.place_order', idempotency_key: 'req-123' } });
   spans.push({ id: 'final', name: 'Final response', depth: 1, start: t + 3000, dur: 500, kind: 'llm', attrs: { model: MODEL, input_tokens: 3200, output_tokens: 600 } });
   const total = t + 3500;
   return [{ id: 'root', name: 'User request', depth: 0, start: 0, dur: total, kind: 'request', attrs: { request_id: 'req-123', status: 'success' } }, ...spans];
@@ -614,8 +614,8 @@ const clockTime = (ms) => `10:00:${String(Math.floor(ms / 1000)).padStart(2, '0'
 function traceLogs(spans, fail) {
   const lines = [{ t: 0, level: 'INFO', text: 'Request received' }];
   for (const s of spans.filter((x) => x.depth === 1)) {
-    if (s.id === 'risk' && fail) {
-      lines.push({ t: s.start, level: 'INFO', text: 'LLM request started (risk classification)' });
+    if (s.id === 'menu' && fail) {
+      lines.push({ t: s.start, level: 'INFO', text: 'LLM request started (menu matching)' });
       lines.push({ t: s.start + 5000, level: 'ERROR', text: 'LLM request failed: timeout' });
       lines.push({ t: s.start + 6000, level: 'WARN', text: 'Retry started (attempt 2)' });
       lines.push({ t: s.start + 8000, level: 'INFO', text: 'LLM request completed' });
@@ -669,7 +669,7 @@ function LatencyHistogram({ mark }) {
 function ObservabilityScene() {
   const [lens, setLens] = useState('traces');
   const [fail, setFail] = useState(false);
-  const [sel, setSel] = useState('vuln');
+  const [sel, setSel] = useState('history');
   const spans = useMemo(() => buildTrace(fail), [fail]);
   const root = spans[0];
   const total = root.dur;
@@ -687,10 +687,10 @@ function ObservabilityScene() {
         { value: 'metrics', label: 'Metrics · how much', icon: 'chart-line' },
         { value: 'traces', label: 'Traces · how', icon: 'waypoints' },
       ]} />
-      <${Toggle} label="Inject a failure" hint="risk classification’s LLM call times out once" checked=${fail} onChange=${(v) => { setFail(v); if (!v && sel.startsWith('risk-')) setSel('risk'); }} />
+      <${Toggle} label="Inject a failure" hint="menu matching’s LLM call times out once" checked=${fail} onChange=${(v) => { setFail(v); if (!v && sel.startsWith('menu-')) setSel('menu'); }} />
     </div>
     <div class="v-panel" style=${{ fontSize: '14px' }}>
-      <strong>Request req-123:</strong> “Find all critical vulnerabilities in my AWS environment and create incidents for them.” — took <strong>${(total / 1000).toFixed(1)} s</strong>. Where did the time go?
+      <strong>Request req-123:</strong> “Re-order my usual Friday lunch and tell me when it arrives.” — took <strong>${(total / 1000).toFixed(1)} s</strong>. Where did the time go?
     </div>
     ${lens === 'traces' && html`<div class="v-split">
       <div class="v-panel">
@@ -865,7 +865,7 @@ export default [
   { id: 'system', title: 'Follow a task through a production agent system', icon: 'workflow', summary: 'Step through the guide’s architecture: API gateway → queue → worker → agents → idempotent tool → result storage, wrapped in observability and cost optimization.', guide: ['7. How all six concepts work together'], Component: SystemScene },
   { id: 'context', title: 'Decide what the model gets to see', icon: 'brain', summary: 'Grow a conversation past a 128K window and compare sending everything, recent turns only, a summary and retrieved memories — in tokens, cost and remembered facts.', guide: ['1. Context Management'], Component: ContextScene },
   { id: 'queue', title: 'Queue-based agents: workers, retries and a dead-letter queue', icon: 'inbox', summary: 'Watch tasks flow from the API through a queue to workers; change arrival rate, workers and failure rates to see backoff, dead-lettering and backpressure.', guide: ['2. Queue-Based Agents'], Component: QueueScene },
-  { id: 'idempotency', title: 'Retry a “create incident” tool safely', icon: 'key-round', summary: 'Step through a timed-out call and a duplicate delivery with and without an idempotency key, then see which tools need protection.', guide: ['3. Idempotent Tools'], Component: IdempotencyScene },
+  { id: 'idempotency', title: 'Retry a “place order” tool safely', icon: 'key-round', summary: 'Step through a timed-out call and a duplicate delivery with and without an idempotency key, then see which tools need protection.', guide: ['3. Idempotent Tools'], Component: IdempotencyScene },
   { id: 'observability', title: 'Logs, metrics and traces for one slow request', icon: 'scan-eye', summary: 'Inspect the guide’s 15-second multi-agent request through each pillar, find the bottleneck span and inject a failure to see how it surfaces.', guide: ['4. Observability'], Component: ObservabilityScene },
   { id: 'cost', title: 'Price one request, then cut the bill', icon: 'dollar-sign', summary: 'Use the guide’s token-cost formula to price a complete request, scale it to multi-agent calls and failures, then switch on optimizations.', guide: ['5. Cost Per Request', '6. Cost Optimization'], Component: CostScene },
 ];
