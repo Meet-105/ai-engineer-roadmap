@@ -116,7 +116,7 @@ function FallbackAnswer({ markdown }) {
   return h(
     'div',
     { class: 'g-fallback' },
-    h('p', { class: 'g-fallback__note' }, 'Interactive rendering is unavailable here, so the plain-text version shared by ChatGPT is shown instead.'),
+    h('p', { class: 'g-fallback__note' }, 'Interactive rendering is unavailable here, so a plain-text version is shown instead.'),
     h('pre', { class: 'g-fallback__text' }, markdown || ''),
   );
 }

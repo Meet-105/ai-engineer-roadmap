@@ -5,7 +5,7 @@ import { Icon } from '../lib/icons.js';
 import { copyText, cx, formatDate, fmtInt } from '../lib/util.js';
 import { topicHref } from '../lib/router.js';
 import { openOverlay, toast } from '../lib/overlay.js';
-import { getPref, readingViewKey, setPref } from '../lib/prefs.js';
+import { editorMode, getPref, readingViewKey, setPref } from '../lib/prefs.js';
 import { recordReading, recordVisit, setDone, useProgress } from '../lib/progress.js';
 import { GenUIAnswer } from '../genui/runtime.js';
 import { compileGlossary, createEditorial } from '../genui/editorial.js';
@@ -146,16 +146,16 @@ function ProgressBadge({ slug }) {
 
 /* ---------------------------------------------------------------------- toc */
 
-function useSections(meta) {
+function useSections(meta, dropHidden) {
   return useMemo(() => {
     const groups = [];
     for (const o of meta.outline) {
-      if (!o.top || o.kind === 'doc') continue;
+      if (!o.top || o.kind === 'doc' || (dropHidden && o.hidden)) continue;
       if (o.kind === 'part' || o.kind === 'section') groups.push({ ...o, subs: [] });
       else if (o.kind === 'sub' && groups.length) groups[groups.length - 1].subs.push(o);
     }
     return groups;
-  }, [meta]);
+  }, [meta, dropHidden]);
 }
 
 function Toc({ groups, active, slug, clean }) {
@@ -346,15 +346,16 @@ function SourceNote({ topic, meta }) {
 }
 
 /** Adapted guides: which names are made up, with the shared text one click away. */
-function ExamplesNote({ note, clean, onModeChange }) {
+function ExamplesNote({ note, clean, onModeChange, editor }) {
   return html`<aside class=${cx('examples-note', !clean && 'is-original')} aria-label="About the examples">
     <${Icon} name=${clean ? 'sparkles' : 'eye'} size=${16} />
     <div>
       <p class="examples-note__head">
-        <strong>${clean ? 'Examples adapted for this site' : 'Original examples, as shared'}</strong>
-        <button type="button" class="ed-link-btn" onClick=${() => onModeChange(clean ? 'original' : 'clean')}>
+        <strong>${clean ? 'About the examples' : 'Original examples, as shared'}</strong>
+        ${editor &&
+        html`<button type="button" class="ed-link-btn" onClick=${() => onModeChange(clean ? 'original' : 'clean')}>
           ${clean ? 'Show original' : 'Show the adapted examples'}
-        </button>
+        </button>`}
       </p>
       <p>
         ${clean
@@ -373,8 +374,9 @@ function GuideTab({ app, meta, state, section, active, mode, onModeChange }) {
   const articleRef = useRef(null);
   const progressRef = useRef(null);
   const saved = useRef({ at: 0, fraction: 0 });
-  const groups = useSections(meta);
   const clean = mode === 'clean';
+  const editor = editorMode();
+  const groups = useSections(meta, clean && !editor);
   const topic = state.topic;
 
   const glossary = useMemo(
@@ -490,7 +492,7 @@ function GuideTab({ app, meta, state, section, active, mode, onModeChange }) {
         </div>
         <${Recap} recap=${topic.answer.recap} thoughts=${topic.answer.thoughts} />
       </div>`}
-      ${topic.editorial?.adapted && html`<${ExamplesNote} note=${topic.editorial.adapted.note} clean=${clean} onModeChange=${onModeChange} />`}
+      ${topic.editorial?.adapted && html`<${ExamplesNote} note=${topic.editorial.adapted.note} clean=${clean} onModeChange=${onModeChange} editor=${editor} />`}
       <${GenUIAnswer}
         answer=${topic.answer}
         editorial=${editorial}
@@ -498,7 +500,7 @@ function GuideTab({ app, meta, state, section, active, mode, onModeChange }) {
         onFollowup=${(prompt) => showFollowup(prompt, topic)}
         onReady=${() => setReady(true)}
       />
-      <${SourceNote} topic=${topic} meta=${meta} />
+      ${editor && html`<${SourceNote} topic=${topic} meta=${meta} />`}
       <${WrapUp} app=${app} meta=${meta} clean=${clean} />
     </div>
     ${active && ready && html`<${SectionNav} groups=${groups} active=${current} slug=${meta.slug} clean=${clean} />`}
@@ -521,7 +523,7 @@ export function TopicPage({ slug, tab, section }) {
   const meta = app.bySlug[slug];
   const phase = app.phaseById[meta.phase];
   const [state, setState] = useState({ status: 'loading' });
-  const [mode, setMode] = useState(() => (getPref(readingViewKey(slug)) === 'original' ? 'original' : 'clean'));
+  const [mode, setMode] = useState(() => (editorMode() && getPref(readingViewKey(slug)) === 'original' ? 'original' : 'clean'));
   // the old "Topic map" tab now lives at the end of the guide
   const activeTab = tab === 'visual' ? 'visual' : 'guide';
   const target = tab === 'map' ? 'wrap-up' : section;
@@ -583,7 +585,7 @@ export function TopicPage({ slug, tab, section }) {
               </a>`,
             )}
           </nav>
-          ${activeTab === 'guide' && html`<${ReadingView} mode=${mode} onChange=${changeMode} />`}
+          ${activeTab === 'guide' && editorMode() && html`<${ReadingView} mode=${mode} onChange=${changeMode} />`}
         </div>
       </div>
     </header>

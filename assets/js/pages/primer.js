@@ -702,7 +702,6 @@ export function PrimerPage({ section }) {
           <a href="#/">Roadmap</a><${Icon} name="chevron-right" size=${13} /><span>Start here</span>
         </nav>
         <h1>Calling an LLM API</h1>
-        <p class="written-badge"><${Icon} name="info" size=${14} /> Written for this site · not part of the ChatGPT study guides</p>
         <p class="doc-hero__lead">
           Never called a model from code? This short starter takes you from an API key to a multi-turn, cost-aware, retry-safe request in Python — the groundwork the study guides assume.
         </p>

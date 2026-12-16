@@ -16,5 +16,9 @@ export function setPref(key, value) {
   }
 }
 
-/** Reading view per guide: 'clean' (default) or 'original'. */
+/** Editor mode: set localStorage 'editor-mode' to '1' to get the "Show original" switch, the
+ * hidden-note stubs and the source notes back. Learners never see them; the check scripts use it. */
+export const editorMode = () => getPref('editor-mode') === '1';
+
+/** Reading view per guide: 'clean' (default) or 'original' (editor mode only). */
 export const readingViewKey = (slug) => `reading-view:${slug}`;

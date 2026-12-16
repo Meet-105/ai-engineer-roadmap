@@ -115,6 +115,11 @@ def rendered_text(page):
     return norm(page.eval_on_selector(".g-root", "el => el.textContent"))
 
 
+# Wording that belongs to editor mode only: learners must never see it.
+LEARNER_HIDDEN = ["Show original", "Personal note", "shared ChatGPT conversation", "ChatGPT study guides",
+                  "exactly as shared", "Examples adapted for this site", "Continue in ChatGPT"]
+
+
 def fidelity(page, slug, original):
     """Return (checked, problems, waiting) for one rendered guide. In the clean view the page
     is also switched to "Show original" so the two views can be compared. In guides with
@@ -247,6 +252,11 @@ def main() -> int:
         browser = p.chromium.launch(channel="chrome", headless=not args.headed)
         context = browser.new_context(viewport={"width": args.width, "height": 1400 if args.scene_shots else 900}, color_scheme=args.theme)
         context.add_init_script(f"localStorage.setItem('theme', '{args.theme}')")
+        # Learners never see the "Show original" switch or the hidden-note stubs; the fidelity
+        # check compares both views, so it runs in editor mode. Plain runs check the learner's view.
+        editor = args.fidelity or args.original
+        if editor:
+            context.add_init_script("localStorage.setItem('editor-mode', '1')")
         if args.original:
             slugs = [t["slug"] for t in json.loads((ROOT / "content" / "index.json").read_text())["topics"]]
             context.add_init_script(";".join(f"localStorage.setItem('reading-view:{s}', 'original')" for s in slugs))
@@ -305,6 +315,12 @@ def main() -> int:
                     if unexpected:
                         bad_check = True
                         notes.append(f"  {len(unexpected)} web images loaded that are not on the keep-list, e.g. {unexpected[0][:90]}")
+            if not editor:
+                main_text = page.inner_text("#main")
+                leaked = [p for p in LEARNER_HIDDEN if p in main_text]
+                if leaked:
+                    bad_check = True
+                    notes.append(f"editor-only wording visible to learners: {leaked}")
             if info["overflow"]:
                 notes.append("horizontal overflow")
             if shots:

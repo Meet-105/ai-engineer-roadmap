@@ -148,15 +148,12 @@ a.chip:hover, button.chip:hover { border-color: var(--border-strong); color: var
 
 /* ---------- home ---------- */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--border); background: var(--hero-glow); }
-.hero__inner { max-width: var(--page-w); margin: 0 auto; padding: 64px 20px 52px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; }
+.hero__inner { max-width: var(--page-w); margin: 0 auto; padding: 64px 20px 52px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; }
+.hero__inner > div { max-width: 820px; }
 .hero h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -.035em; margin: 14px 0 16px; }
 .hero h1 .grad { background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero p.lead { font-size: 17.5px; color: var(--text-2); max-width: 600px; margin: 0 0 26px; }
 .hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; }
-.hero__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.stat-card { padding: 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
-.stat-card__value { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
-.stat-card__label { color: var(--muted); font-size: 13.5px; }
 .source-note { margin-top: 22px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; max-width: 620px; }
 
 .path { display: grid; gap: 14px; }

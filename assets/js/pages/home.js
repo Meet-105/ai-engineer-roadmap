@@ -1,11 +1,10 @@
 import { html, useEffect } from '../lib/preact.js';
 import { Icon } from '../lib/icons.js';
 import { useApp } from '../lib/app-context.js';
-import { cx, fmtInt } from '../lib/util.js';
+import { cx } from '../lib/util.js';
 import { href, topicHref } from '../lib/router.js';
 import { lastTopic, resetProgress, useProgress } from '../lib/progress.js';
 import { SystemMap } from '../viz/system-map.js';
-import { RoadmapGraph } from '../viz/roadmap-graph.js';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const word = (n) => WORDS[n] || String(n);
@@ -90,16 +89,6 @@ export function HomePage() {
               <${Icon} name="workflow" size=${15} /> See how it all fits
             </button>
           </div>
-          <p class="source-note">
-            <${Icon} name="info" size=${15} />
-            <span>Each study guide is a shared ChatGPT conversation. A clean reading view tucks away personal notes and chat leftovers, and in ten guides it swaps enterprise-security examples for everyday ones; “Show original” brings back everything exactly as shared.</span>
-          </p>
-        </div>
-        <div class="hero__stats">
-          <div class="stat-card"><div class="stat-card__value">${app.topics.length}</div><div class="stat-card__label">study guides in ${app.phases.length} phases</div></div>
-          <div class="stat-card"><div class="stat-card__value">${fmtInt(Math.round(app.totals.words / 1000))}k</div><div class="stat-card__label">words of explanation</div></div>
-          <div class="stat-card"><div class="stat-card__value">${fmtInt(app.totals.codeBlocks)}</div><div class="stat-card__label">code examples</div></div>
-          <div class="stat-card"><div class="stat-card__value">${app.relations.length}</div><div class="stat-card__label">links between topics</div></div>
         </div>
       </div>
     </section>
@@ -151,21 +140,6 @@ export function HomePage() {
         </div>
       </section>
 
-      <section class="section">
-        <div class="section__head">
-          <div>
-            <span class="eyebrow"><${Icon} name="network" size=${14} /> Dependencies</span>
-            <h2 class="section__title">How the topics build on each other</h2>
-            <p class="section__sub">Hover a topic to trace its prerequisites and what it unlocks; open the full graph for the relationship behind every arrow.</p>
-          </div>
-          <a class="btn btn--sm" href=${href('map')}><${Icon} name="maximize" size=${14} /> Open the full graph</a>
-        </div>
-        <div class="graph-canvas graph-canvas--scroll">
-          <div style=${{ minWidth: '980px' }}>
-            <${RoadmapGraph} app=${app} onFocus=${(slug) => (location.hash = href('map', 'dependencies', slug).slice(1))} />
-          </div>
-        </div>
-      </section>
 
       <section class="section">
         <div class="section__head">

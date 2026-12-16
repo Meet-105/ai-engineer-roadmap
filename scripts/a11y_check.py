@@ -61,6 +61,7 @@ def main() -> int:
         context = browser.new_context(viewport={"width": args.width, "height": 900})
         context.add_init_script(f"localStorage.setItem('theme', '{args.theme}')")
         if args.original:
+            context.add_init_script("localStorage.setItem('editor-mode', '1')")  # the original view is editor-only
             slugs = [t["slug"] for t in json.loads((ROOT / "content" / "index.json").read_text())["topics"]]
             context.add_init_script(";".join(f"localStorage.setItem('reading-view:{s}', 'original')" for s in slugs))
         page = context.new_page()

@@ -663,7 +663,6 @@ export function CapstonePage({ section }) {
           <a href="#/">Roadmap</a><${Icon} name="chevron-right" size=${13} /><span>Capstone project</span>
         </nav>
         <h1>Capstone: build a production-ready knowledge assistant</h1>
-        <p class="written-badge"><${Icon} name="info" size=${14} /> Written for this site · not part of the ChatGPT study guides</p>
         <p class="doc-hero__lead">
           One project that grows with the roadmap, in a domain you choose: an assistant that answers from your documents with citations, looks up live records and acts through tools with human approval, and ships like a real service — cached, traced, evaluated, secured and deployed. Each phase adds one milestone.
         </p>

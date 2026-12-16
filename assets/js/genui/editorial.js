@@ -3,6 +3,7 @@ import { Icon } from '../lib/icons.js';
 import { cx, hostOf } from '../lib/util.js';
 import { href, topicHref } from '../lib/router.js';
 import { definitionNodes } from '../lib/definition.js';
+import { editorMode } from '../lib/prefs.js';
 import { ELEMENTS } from './elements.js';
 import { AsyncImage, AsyncImageGroup, Cite, Entity, Link, MemoryCite } from './components.js';
 import { EditorialContext, GenUIContext, ImageScopeContext } from './context.js';
@@ -273,6 +274,7 @@ function HiddenSection({ stub, children }) {
   const ctx = useContext(EditorialContext);
   const [open, setOpen] = useState(false);
   if (ctx.mode === 'original') return children;
+  if (!editorMode()) return null; // learners see nothing where a personal note was
   const label = `${stub.number ? `${stub.number} · ` : ''}Personal note (hidden)`;
   if (!open) {
     return h(
@@ -300,6 +302,7 @@ function HiddenSection({ stub, children }) {
 /** A reviewed table row: the first cell (its number) stays, the rest waits behind “show”. */
 function HiddenRow({ row }) {
   const [open, setOpen] = useState(false);
+  if (!editorMode()) return null;
   const cells = rowCells(row);
   const toggle = (label, expanded) =>
     h('button', { type: 'button', class: 'ed-link-btn', 'aria-expanded': expanded ? 'true' : 'false', onClick: () => setOpen(!expanded) }, label);
